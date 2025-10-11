@@ -1,13 +1,11 @@
 import './App.css';
+import ChatPage from './ChatPage/ChatPage';
 
 function App() {
 
   return (
     <>
-      <div>
-        placeholder
-      </div>
-
+      <ChatPage/>
     </>
   );
 }

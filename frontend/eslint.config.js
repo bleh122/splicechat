@@ -25,7 +25,7 @@ export default defineConfig([
       '@stylistic': stylistic,
     },
     rules: {
-      'comma-dangle': ['error', 'always'],
+      'comma-dangle': ['error', 'never'],
       'indent': ['error', 2],
       'semi': ['error', 'always'],
       'sort-imports': ['error', {

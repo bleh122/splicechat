@@ -1,1 +1,8 @@
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=20611272&assignment_repo_type=AssignmentRepo)
+
+# Contribution Guide
+
+After cloning this repository and changing the current directory to be that of the repository, run the following command:
+```bash
+bash git_scripts/setup_pre_commit.sh
+```
