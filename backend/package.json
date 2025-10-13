@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "lint": "eslint src/**/*.{ts,js}",
     "lint-fix": "eslint . --fix",
-    "start": "ts-node -T src/server.ts"
+    "start": "node --loader ts-node/esm src/server.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -21,8 +21,9 @@
     "@types/node": "^20.3.1",
     "eslint": "^9.37.0",
     "globals": "^16.4.0",
-    "ts-node": "^10.7.0",
+    "ts-node": "^10.9.2",
     "typescript": "^4.6.3",
-    "typescript-eslint": "^8.46.0"
+    "typescript-eslint": "^8.46.0",
+    "@stylistic/eslint-plugin": "^5.4.0"
   }
 }
