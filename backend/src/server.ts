@@ -1,5 +1,7 @@
 import express, { Request, Response, json } from 'express';
+import OpenAI from 'openai';
 import cors from 'cors';
+import dotenv from 'dotenv';
 import morgan from 'morgan';
 import process from 'process';
 
@@ -11,9 +13,27 @@ app.use(json());
 app.use(cors());
 app.use(morgan('dev'));
 
+// create openai client
+dotenv.config();
+const client = new OpenAI({
+  apiKey: process.env['OPENAI_API_KEY']
+});
+
+void (client);
+
 // REST routes here
-app.get('/', (req: Request, res: Response) => {
-  return res.json({ response: 'hello world' });
+app.post('/query', async (req: Request, res: Response) => {
+  // const query = req.body;
+
+  /* do spliceai, pangolin logic */
+
+  // const response = await client.responses.create({
+  //   model: 'x',
+  //   instructions: 'xx',
+  //   input: 'xx'
+  // });
+
+  return res.json({ response: 'sample' });
 });
 
 app.use((req: Request, res: Response) => {
