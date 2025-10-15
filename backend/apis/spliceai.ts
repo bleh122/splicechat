@@ -16,10 +16,20 @@ interface Score {
   DP_AL: number;
   DP_DG: number;
   DP_DL: number;
+  DS_AG_REF: string;
+  DS_AL_REF: string;
+  DS_DG_REF: string;
+  DS_DL_REF: string;
+  DS_AG_ALT: string;
+  DS_AL_ALT: string;
+  DS_DG_ALT: string;
+  DS_DL_ALT: string;
+  SCORES_FOR_INSERTED_BASES: Score[];
   g_id: string;
   g_name: string;
   t_id: string;
   t_priority: string;
+  t_refseq_ids: string[];
   t_strand: string;
   t_type: string;
 }
