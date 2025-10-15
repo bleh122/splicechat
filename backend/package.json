@@ -6,16 +6,20 @@
     "build": "tsc -b && vite build",
     "lint": "eslint src/**/*.{ts,js}",
     "lint-fix": "eslint . --fix",
-    "start": "node --loader ts-node/esm src/server.ts"
+    "start": "node --loader ts-node/esm src/server.ts",
+    "test": "jest"
   },
   "dependencies": {
+    "@types/jest": "^30.0.0",
     "axios": "^1.12.2",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "http-errors": "^2.0.0",
+    "jest": "^30.2.0",
     "morgan": "^1.10.1",
-    "openai": "^6.3.0"
+    "openai": "^6.3.0",
+    "ts-jest": "^29.4.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
