@@ -1,13 +1,7 @@
+import { CallOptions } from './common';
 import axios from 'axios';
 
-interface CallOptions {
-  hg: number; // Genome build (e.g., 38)
-  variant: string; // Variant in the format "chr-pos-ref-alt"
-  distance?: number; // Optional distance parameter
-  mask?: boolean; // Optional mask parameter
-}
-
-interface Score {
+interface SpliceAIScore {
   DS_AG: string;
   DS_AL: string;
   DS_DG: string;
@@ -34,7 +28,7 @@ interface Score {
   t_type: string;
 }
 
-interface NonZeroScore {
+interface SpliceAINonZeroScore {
   pos: number;
   RA: string;
   AA: string;
@@ -52,9 +46,9 @@ interface SpliceAIResult {
   pos?: number;
   ref?: string;
   alt?: string;
-  scores?: Score[];
+  scores?: SpliceAIScore[];
   source: string;
-  allNonZeroScores?: NonZeroScore[];
+  allNonZeroScores?: SpliceAINonZeroScore[];
   allNonZeroScoresStrand?: string;
   allNonZeroScoresTranscriptId?: string;
   error?: string;
