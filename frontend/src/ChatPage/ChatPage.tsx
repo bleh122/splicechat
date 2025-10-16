@@ -1,9 +1,9 @@
 /* eslint-disable sort-imports */
+import './ChatPage.css';
 import React, { useState } from 'react';
 import type { Message } from '../types/chat';
 import { ChatInput } from '../components/ChatInput';
 import { MessageList } from '../components/MessageList';
-import './ChatPage.css';
 
 function uid() {
   return Math.random().toString(36).slice(2);
@@ -22,9 +22,8 @@ const ChatPage: React.FC = () => {
       status: 'sent'
     };
     setMessages((prev) => [...prev, userMsg]);
-
-    // Fake assistant reply (replace with backend later)
     setBusy(true);
+
     try {
       const assistant: Message = {
         id: uid(),
@@ -34,15 +33,15 @@ const ChatPage: React.FC = () => {
         createdAt: Date.now(),
         status: 'sent',
         detailsHtml: `
-          <div>
-            <div><strong>RAW DATA</strong></div>
+          <div class="details-content">
+            <strong>RAW DATA</strong>
             <ul>
-              <li>SpliceAI: 0.92 (High)</li>
-              <li>MMSplice ΔLogit: 1.21 (Moderate)</li>
+              <li>SpliceAI: <code>0.92</code> (High)</li>
+              <li>MMSplice ΔLogit: <code>1.21</code> (Moderate)</li>
               <li>GTEx: High expression (brain)</li>
             </ul>
-            <div style="margin-top:6px;"><strong>AI REASONING</strong></div>
-            <div>High SpliceAI + moderate MMSplice + relevant GTEx → likely splice disruption.</div>
+            <strong>AI REASONING</strong>
+            <p>High <code>SpliceAI</code> + moderate <code>MMSplice</code> + relevant <code>GTEx</code> → likely splice disruption.</p>
           </div>
         `
       };
@@ -55,27 +54,47 @@ const ChatPage: React.FC = () => {
 
   return (
     <div className="chat-page">
-      {/* LEFT PANEL */}
-      <aside className="chat-nav">
-        <h3>Navigation</h3>
-        {/* add sidebar items later */}
-      </aside>
+      <div className="chat-shell">
+        <aside className="chat-nav">
+          <div>
+            <div className="brand">
+              <div className="brand-mark">🧬</div>
+              <div className="brand-name">SpliceChat</div>
+            </div>
 
-      {/* RIGHT PANEL */}
-      <main className="chat-main">
-        <header className="chat-header">
-          <div className="logo">🧬</div>
-          <div className="title">SpliceChat</div>
-        </header>
+            <nav className="nav-group">
+              <div className="nav-title">Navigation</div>
+              <button className="nav-item active" type="button">💬 Chat</button>
+              <button className="nav-item" type="button">📜 History</button>
+              <button className="nav-item" type="button">🧫 Datasets</button>
+              <button className="nav-item" type="button">📈 Analytics</button>
+            </nav>
 
-        <section className="chat-window">
-          <MessageList messages={messages} />
-        </section>
+            <nav className="nav-group">
+              <div className="nav-title">Resources</div>
+              <a className="nav-item link" href="https://spliceailookup.broadinstitute.org/" target="_blank" rel="noreferrer">SpliceAI Lookup</a>
+              <a className="nav-item link" href="https://biomni.stanford.edu/" target="_blank" rel="noreferrer">Biomni Portal</a>
+            </nav>
+          </div>
 
-        <footer className="chat-input-row">
-          <ChatInput onSend={send} disabled={busy} />
-        </footer>
-      </main>
+          <nav className="nav-group user-nav">
+            <div className="nav-title">Account</div>
+            <button className="nav-item" type="button">Settings</button>
+            <button className="nav-item" type="button">Logout</button>
+            <div className="app-version">v0.1.0</div>
+          </nav>
+        </aside>
+
+        <main className="chat-main">
+          <section className="chat-window" role="log" aria-live="polite">
+            <MessageList messages={messages} className="chat-scroll" />
+          </section>
+
+          <footer className="chat-input-row">
+            <ChatInput onSend={send} disabled={busy} />
+          </footer>
+        </main>
+      </div>
     </div>
   );
 };
