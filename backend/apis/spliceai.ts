@@ -18,7 +18,7 @@ interface SpliceAIScore {
   DS_AL_ALT: string;
   DS_DG_ALT: string;
   DS_DL_ALT: string;
-  SCORES_FOR_INSERTED_BASES: Score[];
+  SCORES_FOR_INSERTED_BASES: SpliceAIScore[];
   g_id: string;
   g_name: string;
   t_id: string;
@@ -36,7 +36,7 @@ interface SpliceAINonZeroScore {
   AD: string;
 }
 
-interface SpliceAIResult {
+export interface SpliceAIResult {
   distance: number;
   hg: string;
   variant: string;
@@ -54,7 +54,7 @@ interface SpliceAIResult {
   error?: string;
 }
 
-const call = async function (opts: CallOptions): Promise<SpliceAIResult> {
+const call_splice_ai = async function (opts: CallOptions): Promise<SpliceAIResult> {
   try {
     const baseUrl = `https://spliceai-${opts.hg}-xwkwwwxdwq-uc.a.run.app/spliceai/`;
     const params: Record<string, string | number> = {
@@ -78,4 +78,4 @@ const call = async function (opts: CallOptions): Promise<SpliceAIResult> {
   }
 };
 
-export { call };
+export { call_splice_ai };
