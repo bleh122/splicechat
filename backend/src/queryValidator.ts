@@ -15,6 +15,6 @@ export function normalizeVariant(query: string) {
     chrom: chrom,
     pos: parseInt(posRaw, 10),
     ref: refRaw.toUpperCase(),
-    alt: altRaw.toUpperCase(),
+    alt: altRaw.toUpperCase()
   };
 }
