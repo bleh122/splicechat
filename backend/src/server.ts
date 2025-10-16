@@ -186,13 +186,15 @@ app.post('/query', async (req: Request, res: Response) => {
     });
     llmText = completion.choices?.[0]?.message?.content ?? '';
   } catch (err: unknown) {
-    if (err instanceof Error) {
+    if (err instanceof Error) { 
       console.error('OpenAI error:', err.message);
     } else {
       console.error('OpenAI error:', err);
     }
     llmText = 'Sorry — the model could not generate a response.';
   }
+
+  
 
   // send back the pangolin, spliceAI and LLM response
   return res.json({
