@@ -54,7 +54,7 @@ export interface SpliceAIResult {
   error?: string;
 }
 
-const call = async function (opts: CallOptions): Promise<SpliceAIResult> {
+const call_splice_ai = async function (opts: CallOptions): Promise<SpliceAIResult> {
   try {
     const baseUrl = `https://spliceai-${opts.hg}-xwkwwwxdwq-uc.a.run.app/spliceai/`;
     const params: Record<string, string | number> = {
@@ -78,4 +78,4 @@ const call = async function (opts: CallOptions): Promise<SpliceAIResult> {
   }
 };
 
-export { call };
+export { call_splice_ai };

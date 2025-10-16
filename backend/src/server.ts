@@ -1,8 +1,8 @@
+import { PangolinResult, call_pangolin } from '../apis/pangolin.js';
+import { SpliceAIResult, call_splice_ai } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
-import { CallOptions } from '../apis/common';
+import { CallOptions } from '../apis/common.js';
 import OpenAI from 'openai';
-import { PangolinResult } from '../apis/pangolin';
-import { SpliceAIResult } from '../apis/spliceai';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import morgan from 'morgan';
@@ -34,14 +34,35 @@ const client = new OpenAI({
   apiKey: process.env['OPENAI_API_KEY']
 });
 
+// Todo: remove this line, it is here to silence the lint error
 void (client);
 
 // REST routes here
 app.post('/query', async (req: Request, res: Response) => {
   const contents: RequestContents[] = req.body;
-  void (contents);
+  const i = contents.length - 1;
 
-  /* do spliceai, pangolin logic */
+  // obtain spliceAI and pangolin results
+  let pangolin_result: PangolinResult | undefined = undefined;
+  if (contents[i].variant) {
+    await call_pangolin(contents[i].variant as CallOptions).then((out) => {
+      pangolin_result = out;
+    });
+  } else {
+    // assume no variant supplied, there are prev results (frontend needs to handle if there are neither)
+    pangolin_result = contents[i].prev_results?.pangolin;
+  }
+  let spliceai_result: SpliceAIResult | undefined = undefined;
+  if (contents[i].variant) {
+    await call_splice_ai(contents[i].variant as CallOptions).then((out) => {
+      spliceai_result = out;
+    });
+  } else {
+    // assume no variant supplied, there are prev results (frontend needs to handle if there are neither)
+    spliceai_result = contents[i].prev_results?.splice_ai;
+  }
+
+  // Todo: pass prev messages, responses, the spliceAI and pangolin results to the LLM with a pre-defined prompt
 
   // const response = await client.responses.create({
   //   model: 'x',
@@ -49,7 +70,9 @@ app.post('/query', async (req: Request, res: Response) => {
   //   input: 'xx'
   // });
 
-  return res.json({ response: 'sample' });
+  // Todo: send back the pangolin, spliceAI and LLM response
+
+  return res.json({ response: { pangolin_result, spliceai_result } });
 });
 
 app.use((req: Request, res: Response) => {
