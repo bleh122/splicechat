@@ -27,7 +27,7 @@ interface PangolinNonZeroScore {
   SG_ALT: string;
 }
 
-interface PangolinResult {
+export interface PangolinResult {
   distance: number;
   hg: string;
   variant: string;
@@ -45,7 +45,7 @@ interface PangolinResult {
   error?: string;
 }
 
-const call = async function (opts: CallOptions): Promise<PangolinResult> {
+const call_pangolin = async function (opts: CallOptions): Promise<PangolinResult> {
   try {
     const baseUrl = `https://pangolin-${opts.hg}-xwkwwwxdwq-uc.a.run.app/pangolin/`;
     const params: Record<string, string | number> = {
@@ -69,4 +69,4 @@ const call = async function (opts: CallOptions): Promise<PangolinResult> {
   }
 };
 
-export { call };
+export { call_pangolin };
