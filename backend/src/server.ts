@@ -207,3 +207,5 @@ const server = app.listen(PORT, HOSTNAME, () => {
 process.on('SIGINT', () => {
   server.close(() => console.log('Shutting down server gracefully.'));
 });
+
+export {RequestContents, NeuralNetworkResults};
