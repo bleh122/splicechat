@@ -10,49 +10,82 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
     width: '100%',
     display: 'flex',
     justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
-    margin: '8px 0'
+    margin: '10px 0'
   };
 
   const bubble: React.CSSProperties = {
-    maxWidth: '75%',
+    maxWidth: '80%',
     borderRadius: 16,
     padding: '10px 14px',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
-    boxShadow: '0 1px 4px rgba(0,0,0,.06)',
-    border: '1px solid rgba(0,0,0,.06)',
-    background: msg.role === 'user' ? 'rgba(137,188,255,.15)' : 'rgba(255,134,225,.15)'
+    backdropFilter: 'blur(10px)',
+    border: '1px solid rgba(0,0,0,0.06)',
+    boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
+    fontSize: 14,
+    lineHeight: '20px',
+    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+    color: '#1f2440',
+    background:
+      msg.role === 'user'
+        ? 'linear-gradient(135deg, rgba(137,188,255,0.25), rgba(137,188,255,0.15))'
+        : 'linear-gradient(135deg, rgba(245,247,250,0.9), rgba(255,255,255,0.95))'
+  };
+
+  const meta: React.CSSProperties = {
+    marginTop: 4,
+    opacity: 0.55,
+    fontSize: 11.5,
+    display: 'flex',
+    gap: 6,
+    alignItems: 'center'
+  };
+
+  const toggleBtn: React.CSSProperties = {
+    fontSize: 12,
+    textDecoration: 'underline',
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    color: '#2b4ec2',
+    opacity: 0.8,
+    padding: 0
+  };
+
+  const detailsBox: React.CSSProperties = {
+    marginTop: 6,
+    fontSize: 13,
+    border: '1px solid rgba(0,0,0,0.05)',
+    borderRadius: 12,
+    padding: '8px 10px',
+    background: 'rgba(255,255,255,0.9)',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.05)'
   };
 
   return (
     <div style={row}>
       <div style={bubble}>
-        <div style={{ fontSize: 14 }}>{msg.content}</div>
+        <div>{msg.content}</div>
 
-        <div style={{ marginTop: 6, opacity: 0.6, fontSize: 12, display: 'flex', gap: 8 }}>
-          <span>{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        <div style={meta}>
+          <span>
+            {new Date(msg.createdAt).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
+            })}
+          </span>
           {msg.status === 'sending' && <span>• sending…</span>}
           {msg.status === 'error' && <span>• error</span>}
         </div>
 
         {msg.detailsHtml && (
           <div style={{ marginTop: 8 }}>
-            <button
-              onClick={() => setOpen(v => !v)}
-              style={{ fontSize: 12, textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
-            >
+            <button onClick={() => setOpen((v) => !v)} style={toggleBtn}>
               {open ? 'Hide details' : 'Show details'}
             </button>
             {open && (
               <div
-                style={{
-                  marginTop: 8,
-                  fontSize: 13,
-                  border: '1px solid rgba(0,0,0,.08)',
-                  borderRadius: 12,
-                  padding: 10,
-                  background: 'rgba(255,255,255,.7)'
-                }}
+                style={detailsBox}
                 dangerouslySetInnerHTML={{ __html: msg.detailsHtml ?? '' }}
               />
             )}
