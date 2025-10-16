@@ -62,7 +62,6 @@ function summariseSpliceAI(r?: SpliceAIResult | null) {
   };
 }
 
-
 function summarisePangolin(r?: PangolinResult | null) {
   if (!r) return null;
   return {
@@ -134,10 +133,6 @@ function buildLLMMessages(
   return messages;
 }
 
-
-// Todo: remove this line, it is here to silence the lint error
-void (client);
-
 // REST routes here
 app.post('/query', async (req: Request, res: Response) => {
   const contents: RequestContents[] = req.body;
@@ -163,16 +158,6 @@ app.post('/query', async (req: Request, res: Response) => {
     spliceai_result = contents[i].prev_results?.splice_ai;
   }
 
-  // Todo: pass prev messages, responses, the spliceAI and pangolin results to the LLM with a pre-defined prompt
-
-  // const response = await client.responses.create({
-  //   model: 'x',
-  //   instructions: 'xx',
-  //   input: 'xx'
-  // });
-
-  // Todo: send back the pangolin, spliceAI and LLM response
-
   // build LLM messages via helper (uses history + compact tool summaries)
   const llmMessages = buildLLMMessages(contents, spliceai_result, pangolin_result);
 
@@ -194,7 +179,6 @@ app.post('/query', async (req: Request, res: Response) => {
     llmText = 'Sorry — the model could not generate a response.';
   }
 
-  
 
   // send back the pangolin, spliceAI and LLM response
   return res.json({
@@ -205,7 +189,6 @@ app.post('/query', async (req: Request, res: Response) => {
     }
   });
 
-  // return res.json({ response: { pangolin_result, spliceai_result } });
 });
 
 app.use((req: Request, res: Response) => {
