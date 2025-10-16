@@ -1,0 +1,86 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+type Props = {
+  disabled?: boolean;
+  onSend: (text: string) => void;
+  placeholder?: string;
+};
+
+export const ChatInput: React.FC<Props> = ({
+  disabled,
+  onSend,
+  placeholder = 'Type a variant or question (e.g., chr1:123456:A:G or \'compare alt = T\')'
+}) => {
+  const [value, setValue] = useState('');
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.style.height = '0px';
+    const h = ref.current.scrollHeight;
+    ref.current.style.height = Math.min(h, 160) + 'px';
+  }, [value]);
+
+  const trySend = () => {
+    const text = value.trim();
+    if (!text) return;
+    onSend(text);
+    setValue('');
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      trySend();
+    }
+  };
+
+  return (
+    <div
+      style={{
+        border: '1px solid rgba(0,0,0,.12)',
+        borderRadius: 16,
+        padding: 8,
+        background: 'rgba(255,255,255,.75)',
+        display: 'flex',
+        gap: 8,
+        alignItems: 'flex-end'
+      }}
+    >
+      <textarea
+        ref={ref}
+        rows={1}
+        placeholder={placeholder}
+        disabled={disabled}
+        value={value}
+        onChange={e => setValue(e.target.value)}
+        onKeyDown={onKeyDown}
+        style={{
+          flex: 1,
+          resize: 'none',
+          outline: 'none',
+          border: 'none',
+          background: 'transparent',
+          fontSize: 14,
+          lineHeight: '20px'
+        }}
+      />
+      <button
+        onClick={trySend}
+        disabled={disabled || !value.trim()}
+        title="Send"
+        style={{
+          padding: '8px 12px',
+          borderRadius: 12,
+          border: 'none',
+          cursor: 'pointer',
+          background: '#89BCFF',
+          color: '#fff',
+          opacity: disabled || !value.trim() ? 0.6 : 1
+        }}
+      >
+        Send
+      </button>
+    </div>
+  );
+};
