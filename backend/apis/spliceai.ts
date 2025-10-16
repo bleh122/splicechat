@@ -18,7 +18,7 @@ interface SpliceAIScore {
   DS_AL_ALT: string;
   DS_DG_ALT: string;
   DS_DL_ALT: string;
-  SCORES_FOR_INSERTED_BASES: Score[];
+  SCORES_FOR_INSERTED_BASES: SpliceAIScore[];
   g_id: string;
   g_name: string;
   t_id: string;
@@ -36,7 +36,7 @@ interface SpliceAINonZeroScore {
   AD: string;
 }
 
-interface SpliceAIResult {
+export interface SpliceAIResult {
   distance: number;
   hg: string;
   variant: string;

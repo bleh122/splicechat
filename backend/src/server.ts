@@ -1,5 +1,8 @@
 import express, { Request, Response, json } from 'express';
+import { CallOptions } from '../apis/common';
 import OpenAI from 'openai';
+import { PangolinResult } from '../apis/pangolin';
+import { SpliceAIResult } from '../apis/spliceai';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import morgan from 'morgan';
@@ -13,6 +16,18 @@ app.use(json());
 app.use(cors());
 app.use(morgan('dev'));
 
+interface NeuralNetworkResults {
+  splice_ai: SpliceAIResult,
+  pangolin: PangolinResult
+}
+
+interface RequestContents {
+  message: string,
+  variant: undefined | CallOptions,
+  response: undefined | string,
+  prev_results: undefined | NeuralNetworkResults
+}
+
 // create openai client
 dotenv.config();
 const client = new OpenAI({
@@ -23,7 +38,8 @@ void (client);
 
 // REST routes here
 app.post('/query', async (req: Request, res: Response) => {
-  // const query = req.body;
+  const contents: RequestContents[] = req.body;
+  void (contents);
 
   /* do spliceai, pangolin logic */
 

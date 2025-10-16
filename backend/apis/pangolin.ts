@@ -27,7 +27,7 @@ interface PangolinNonZeroScore {
   SG_ALT: string;
 }
 
-interface PangolinResult {
+export interface PangolinResult {
   distance: number;
   hg: string;
   variant: string;
