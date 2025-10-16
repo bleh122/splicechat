@@ -1,7 +1,7 @@
+import type { NeuralNetworkResults, RequestContents } from '../../../backend/src/server';
 import type { CallOptions } from '../../../backend/apis/common';
 import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
-import type { NeuralNetworkResults, RequestContents } from '../../../backend/src/server';
 
 class StateManager {
   // leaving it with this pointless abstraction for the future case
@@ -9,7 +9,7 @@ class StateManager {
   private chatContext: ChatContext;
 
   constructor() {
-    console.log('rerender triggered')
+    console.log('rerender triggered');
     this.chatContext = new ChatContext();
   }
 
@@ -26,7 +26,7 @@ class ChatContext {
   }
 
   processNewMessage(message: string, variantTestingInput: undefined | CallOptions): void {
-    this.messages.push(new MessageResponseTuple(message, variantTestingInput))
+    this.messages.push(new MessageResponseTuple(message, variantTestingInput));
   }
 
   processNewReponse(response: QueryResponse): void {
@@ -34,7 +34,7 @@ class ChatContext {
   }
 
   serialiseChatToJSON(): RequestContents[] {
-    let retval: RequestContents[] =
+    const retval: RequestContents[] =
       this.messages.map((curr: MessageResponseTuple) => curr.serialiseToJSON());
 
     return retval;
@@ -61,11 +61,11 @@ class MessageResponseTuple implements RequestContents {
 
   serialiseToJSON(): RequestContents {
     return {
-          message: this.message,
-          variant: this.variant,
-          response: this.response,
-          prev_results: this.prev_results
-        };
+      message: this.message,
+      variant: this.variant,
+      response: this.response,
+      prev_results: this.prev_results
+    };
   }
 }
 

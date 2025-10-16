@@ -1,12 +1,11 @@
-/* eslint-disable sort-imports */
-import React, { useRef, useState } from 'react';
-import type { Message } from '../types/chat';
-import { ChatInput } from '../components/ChatInput';
-import { MessageList } from '../components/MessageList';
 import './ChatPage.css';
+import React, { useRef, useState } from 'react';
 import { StateManager, type WrappedQueryResponse } from './StateManager';
-import {isValidVariant} from '../../../backend/src/queryValidator'
 import type { CallOptions } from '../../../backend/apis/common';
+import { ChatInput } from '../components/ChatInput';
+import type { Message } from '../types/chat';
+import { MessageList } from '../components/MessageList';
+import { isValidVariant } from '../../../backend/src/queryValidator';
 
 
 
@@ -49,7 +48,7 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
       variantTarget = {
         hg: 38,
         variant: text
-      }
+      };
     }
 
 
@@ -76,14 +75,14 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
           createdAt: Date.now(),
           status: 'sent',
           detailsHtml: JSON.stringify(data.response.pangolin_result) + JSON.stringify(data.response.spliceai_result)
-        }
+        };
 
         setMessages((prev) => [...prev, assistant]);
       });
 
-      console.log(chatContext.serialiseChatToJSON())
+    console.log(chatContext.serialiseChatToJSON());
 
-      busy.current = false;
+    busy.current = false;
   };
 
   return (
