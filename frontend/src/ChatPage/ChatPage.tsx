@@ -23,7 +23,7 @@ function uid() {
 }
 
 const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(stateManager.getChatContext().createDisplayMessageObjects());
   const busy = useRef(false);
 
   const send = async (text: string) => {
@@ -37,7 +37,6 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
     };
     setMessages((prev) => [...prev, userMsg]);
     busy.current = true;
-
 
     const chatContext = stateManager.getChatContext();
 
@@ -68,19 +67,9 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
       .then((data: WrappedQueryResponse) => {
         chatContext.processNewReponse(data.response);
 
-        const assistant: Message = {
-          id: uid(),
-          role: 'assistant',
-          content: data.response.llm.text,
-          createdAt: Date.now(),
-          status: 'sent',
-          detailsHtml: JSON.stringify(data.response.pangolin_result) + JSON.stringify(data.response.spliceai_result)
-        };
-
-        setMessages((prev) => [...prev, assistant]);
+        setMessages(chatContext.createDisplayMessageObjects());
+        window.localStorage.setItem('history', JSON.stringify(stateManager.getChatContext().serialiseChatToJSON()));
       });
-
-    console.log(chatContext.serialiseChatToJSON());
 
     busy.current = false;
   };
@@ -110,12 +99,6 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
             </nav>
           </div>
 
-          <nav className="nav-group user-nav">
-            <div className="nav-title">Account</div>
-            <button className="nav-item" type="button">Settings</button>
-            <button className="nav-item" type="button">Logout</button>
-            <div className="app-version">v0.1.0</div>
-          </nav>
         </aside>
 
         <main className="chat-main">

@@ -6,6 +6,11 @@ import { useRef } from 'react';
 function App() {
   const stateManager = useRef(new StateManager());
 
+  const prevSessionChatHistory = window.localStorage.getItem('history');
+  if (prevSessionChatHistory) {
+    stateManager.current.getChatContext().createChatFromJSON(JSON.parse(prevSessionChatHistory));
+  }
+
   return (
     <>
       <ChatPage stateManager={stateManager.current}/>
