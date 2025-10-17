@@ -5,8 +5,9 @@ import type { CallOptions } from '../../../backend/apis/common';
 import { ChatInput } from '../components/ChatInput';
 import type { Message } from '../types/chat';
 import { MessageList } from '../components/MessageList';
+import type { PangolinResult } from '../../../backend/apis/pangolin';
+import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
-
 
 
 // find some other solution for setting this variable (globally in the frontend) later,
@@ -18,12 +19,13 @@ interface ChatPageProps {
   stateManager: StateManager
 }
 
+
 function uid() {
   return Math.random().toString(36).slice(2);
 }
 
 const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(stateManager.getChatContext().createDisplayMessageObjects());
   const busy = useRef(false);
 
   const send = async (text: string) => {
@@ -38,7 +40,6 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
     setMessages((prev) => [...prev, userMsg]);
     busy.current = true;
 
-
     const chatContext = stateManager.getChatContext();
 
     // add logic for optional params of CallOptions later
@@ -51,8 +52,15 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
       };
     }
 
-
     chatContext.processNewMessage(text, variantTarget);
+    if (variantTarget === undefined) {
+      chatContext.processNewReponse({
+        pangolin_result: chatContext.messages[-2]?.prev_results?.pangolin as PangolinResult,
+        spliceai_result: chatContext.messages[-2]?.prev_results?.splice_ai as SpliceAIResult,
+        llm: { text: '' }
+      });
+    }
+
     const chatContextJSON = chatContext.serialiseChatToJSON();
 
     await fetch(`${serverIP}/query`, {
@@ -68,46 +76,50 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
       .then((data: WrappedQueryResponse) => {
         chatContext.processNewReponse(data.response);
 
-        const assistant: Message = {
-          id: uid(),
-          role: 'assistant',
-          content: data.response.llm.text,
-          createdAt: Date.now(),
-          status: 'sent',
-          detailsHtml: JSON.stringify(data.response.pangolin_result) + JSON.stringify(data.response.spliceai_result)
-        };
-
-        setMessages((prev) => [...prev, assistant]);
+        setMessages(chatContext.createDisplayMessageObjects());
+        window.localStorage.setItem('history', JSON.stringify(stateManager.getChatContext().serialiseChatToJSON()));
       });
-
-    console.log(chatContext.serialiseChatToJSON());
 
     busy.current = false;
   };
 
   return (
     <div className="chat-page">
-      {/* LEFT PANEL */}
-      <aside className="chat-nav">
-        <h3>Navigation</h3>
-        {/* add sidebar items later */}
-      </aside>
+      <div className="chat-shell">
+        <aside className="chat-nav">
+          <div>
+            <div className="brand">
+              <div className="brand-mark">🧬</div>
+              <div className="brand-name">SpliceChat</div>
+            </div>
 
-      {/* RIGHT PANEL */}
-      <main className="chat-main">
-        <header className="chat-header">
-          <div className="logo">🧬</div>
-          <div className="title">SpliceChat</div>
-        </header>
+            <nav className="nav-group">
+              <div className="nav-title">Navigation</div>
+              <button className="nav-item active" type="button">💬 Chat</button>
+              <button className="nav-item" type="button">📜 History</button>
+              <button className="nav-item" type="button">🧫 Datasets</button>
+              <button className="nav-item" type="button">📈 Analytics</button>
+            </nav>
 
-        <section className="chat-window">
-          <MessageList messages={messages} />
-        </section>
+            <nav className="nav-group">
+              <div className="nav-title">Resources</div>
+              <a className="nav-item link" href="https://spliceailookup.broadinstitute.org/" target="_blank" rel="noreferrer">SpliceAI Lookup</a>
+              <a className="nav-item link" href="https://biomni.stanford.edu/" target="_blank" rel="noreferrer">Biomni Portal</a>
+            </nav>
+          </div>
 
-        <footer className="chat-input-row">
-          <ChatInput onSend={send} disabled={busy.current} />
-        </footer>
-      </main>
+        </aside>
+
+        <main className="chat-main">
+          <section className="chat-window" role="log" aria-live="polite">
+            <MessageList messages={messages} className="chat-scroll" />
+          </section>
+
+          <footer className="chat-input-row">
+            <ChatInput onSend={send} disabled={busy.current} />
+          </footer>
+        </main>
+      </div>
     </div>
   );
 };

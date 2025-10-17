@@ -9,7 +9,7 @@ type Props = {
 export const ChatInput: React.FC<Props> = ({
   disabled,
   onSend,
-  placeholder = 'Type a variant or question (e.g., chr1:123456:A:G or \'compare alt = T\')'
+  placeholder = 'Enter message'  
 }) => {
   const [value, setValue] = useState('');
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -48,12 +48,13 @@ export const ChatInput: React.FC<Props> = ({
       }}
     >
       <textarea
+        className="chat-textarea"
         ref={ref}
         rows={1}
-        placeholder={placeholder}
+        placeholder={placeholder} 
         disabled={disabled}
         value={value}
-        onChange={e => setValue(e.target.value)}
+        onChange={(e) => setValue(e.target.value)}
         onKeyDown={onKeyDown}
         style={{
           flex: 1,
@@ -62,7 +63,9 @@ export const ChatInput: React.FC<Props> = ({
           border: 'none',
           background: 'transparent',
           fontSize: 14,
-          lineHeight: '20px'
+          lineHeight: '20px',
+          fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+          color: '#1f2440'
         }}
       />
       <button
@@ -76,7 +79,8 @@ export const ChatInput: React.FC<Props> = ({
           cursor: 'pointer',
           background: '#89BCFF',
           color: '#fff',
-          opacity: disabled || !value.trim() ? 0.6 : 1
+          opacity: disabled || !value.trim() ? 0.6 : 1,
+          transition: 'all 0.2s ease'
         }}
       >
         Send
