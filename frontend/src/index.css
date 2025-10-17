@@ -1,9 +1,25 @@
+/* Base document styles */
+html, body, #root {
+  height: 100%;
+}
+
 body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      rgba(255,255,255,1) 0%,
+      rgba(249,244,255,0.95) 40%,
+      rgba(245,238,255,0.9) 65%,
+      rgba(240,245,255,1) 100%
+    ),
+    linear-gradient(180deg, var(--brand-a) 0%, var(--brand-b) 100%);
+  background-blend-mode: soft-light;
+  background-attachment: fixed;
 }
-

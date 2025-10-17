@@ -8,7 +8,6 @@ import { MessageList } from '../components/MessageList';
 import { isValidVariant } from '../../../backend/src/queryValidator';
 
 
-
 // find some other solution for setting this variable (globally in the frontend) later,
 // maybe as some environment variable that is substituted by vite when it builds the app
 const serverIP = 'http://localhost:8080';
@@ -17,6 +16,7 @@ const serverIP = 'http://localhost:8080';
 interface ChatPageProps {
   stateManager: StateManager
 }
+
 
 function uid() {
   return Math.random().toString(36).slice(2);
@@ -87,27 +87,47 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
 
   return (
     <div className="chat-page">
-      {/* LEFT PANEL */}
-      <aside className="chat-nav">
-        <h3>Navigation</h3>
-        {/* add sidebar items later */}
-      </aside>
+      <div className="chat-shell">
+        <aside className="chat-nav">
+          <div>
+            <div className="brand">
+              <div className="brand-mark">🧬</div>
+              <div className="brand-name">SpliceChat</div>
+            </div>
 
-      {/* RIGHT PANEL */}
-      <main className="chat-main">
-        <header className="chat-header">
-          <div className="logo">🧬</div>
-          <div className="title">SpliceChat</div>
-        </header>
+            <nav className="nav-group">
+              <div className="nav-title">Navigation</div>
+              <button className="nav-item active" type="button">💬 Chat</button>
+              <button className="nav-item" type="button">📜 History</button>
+              <button className="nav-item" type="button">🧫 Datasets</button>
+              <button className="nav-item" type="button">📈 Analytics</button>
+            </nav>
 
-        <section className="chat-window">
-          <MessageList messages={messages} />
-        </section>
+            <nav className="nav-group">
+              <div className="nav-title">Resources</div>
+              <a className="nav-item link" href="https://spliceailookup.broadinstitute.org/" target="_blank" rel="noreferrer">SpliceAI Lookup</a>
+              <a className="nav-item link" href="https://biomni.stanford.edu/" target="_blank" rel="noreferrer">Biomni Portal</a>
+            </nav>
+          </div>
 
-        <footer className="chat-input-row">
-          <ChatInput onSend={send} disabled={busy.current} />
-        </footer>
-      </main>
+          <nav className="nav-group user-nav">
+            <div className="nav-title">Account</div>
+            <button className="nav-item" type="button">Settings</button>
+            <button className="nav-item" type="button">Logout</button>
+            <div className="app-version">v0.1.0</div>
+          </nav>
+        </aside>
+
+        <main className="chat-main">
+          <section className="chat-window" role="log" aria-live="polite">
+            <MessageList messages={messages} className="chat-scroll" />
+          </section>
+
+          <footer className="chat-input-row">
+            <ChatInput onSend={send} disabled={busy.current} />
+          </footer>
+        </main>
+      </div>
     </div>
   );
 };
