@@ -146,7 +146,7 @@ app.post('/query', async (req: Request, res: Response) => {
     });
   } else {
     // assume no variant supplied, there are prev results (frontend needs to handle if there are neither)
-    pangolin_result = contents[i].prev_results?.pangolin;
+    pangolin_result = contents[i-1].prev_results?.pangolin;
   }
   let spliceai_result: SpliceAIResult | undefined = undefined;
   if (contents[i].variant) {
@@ -155,7 +155,7 @@ app.post('/query', async (req: Request, res: Response) => {
     });
   } else {
     // assume no variant supplied, there are prev results (frontend needs to handle if there are neither)
-    spliceai_result = contents[i].prev_results?.splice_ai;
+    spliceai_result = contents[i-1].prev_results?.splice_ai;
   }
 
   // build LLM messages via helper (uses history + compact tool summaries)
@@ -178,7 +178,6 @@ app.post('/query', async (req: Request, res: Response) => {
     }
     llmText = 'Sorry — the model could not generate a response.';
   }
-
 
   // send back the pangolin, spliceAI and LLM response
   return res.json({

@@ -12,20 +12,14 @@ function uid() {
 class StateManager {
   // leaving it with this pointless abstraction for the future case
   // where we let a user have multiple different chats in a single session
-  private chatContext: ChatContext;
-  private chatContextHistory: ChatContext;
+  private currChatContext: ChatContext;
 
   constructor() {
-    this.chatContext = new ChatContext();
-    this.chatContextHistory = new ChatContext();
+    this.currChatContext = new ChatContext();
   }
 
   getChatContext(): ChatContext {
-    return this.chatContext;
-  }
-
-  getChatHistory(): ChatContext {
-    return this.chatContextHistory;
+    return this.currChatContext;
   }
 }
 
@@ -61,7 +55,6 @@ class ChatContext {
   }
 
   createDisplayMessageObjects(): Message[] {
-    console.log(this.messages);
     const retval: Message[] = [];
 
     this.messages.forEach((curr: MessageResponseTuple) => {

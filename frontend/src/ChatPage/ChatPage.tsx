@@ -6,6 +6,8 @@ import { ChatInput } from '../components/ChatInput';
 import type { Message } from '../types/chat';
 import { MessageList } from '../components/MessageList';
 import { isValidVariant } from '../../../backend/src/queryValidator';
+import type { PangolinResult } from '../../../backend/apis/pangolin';
+import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 
 
 // find some other solution for setting this variable (globally in the frontend) later,
@@ -50,8 +52,15 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
       };
     }
 
-
     chatContext.processNewMessage(text, variantTarget);
+    if (variantTarget === undefined) {
+      chatContext.processNewReponse({
+        pangolin_result: chatContext.messages[-2]?.prev_results?.pangolin as PangolinResult,
+        spliceai_result: chatContext.messages[-2]?.prev_results?.splice_ai as SpliceAIResult,
+        llm: { text: '' }
+      })
+    }
+
     const chatContextJSON = chatContext.serialiseChatToJSON();
 
     await fetch(`${serverIP}/query`, {
