@@ -1,0 +1,40 @@
+name: Lint and Run Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Frontend: install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend: lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Backend: install dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Backend: lint
+        working-directory: backend
+        run: npm run lint
+
+      - name: Backend: tests
+        working-directory: backend
+        run: npm test
