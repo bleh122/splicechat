@@ -20,12 +20,13 @@ CORS(app, resources={r'/*': {'origins': '*'}})
 @app.route('/')
 def query():
     try:
-        if (not json.loads(request.data)['isValid']):
-            raise Exception('Invalid Variant')
+        # if (not json.loads(request.data)['isValid']):
+        #     raise Exception('Invalid Variant')
         dl = SplicingVCFDataloader(gtf, fasta, vcf, tissue_specific=False)
         model = MMSplice()
         predictions = predict_all_table(model, dl, pathogenicity=True, splicing_efficiency=True)
-        return Response(json.dumps(str(predictions)), status=200)
+        print(str(predictions))
+        return Response(predictions.to_json(orient='records'), status=200)
     except:
         return Response('An invalid variant or variant MMSplice cannot handle was supplied.', status=500)
 

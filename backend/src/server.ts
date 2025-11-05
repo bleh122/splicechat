@@ -3,6 +3,7 @@ import { SpliceAIResult, call_splice_ai } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
 import { CallOptions } from '../apis/common.js';
 import OpenAI from 'openai';
+import { callMMSplice } from '../apis/mmsplice.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import morgan from 'morgan';
@@ -171,7 +172,7 @@ app.post('/query', async (req: Request, res: Response) => {
     });
     llmText = completion.choices?.[0]?.message?.content ?? '';
   } catch (err: unknown) {
-    if (err instanceof Error) { 
+    if (err instanceof Error) {
       console.error('OpenAI error:', err.message);
     } else {
       console.error('OpenAI error:', err);
@@ -188,6 +189,24 @@ app.post('/query', async (req: Request, res: Response) => {
     }
   });
 
+});
+
+app.get('/mmsplice', async (req: Request, res: Response) => {
+  // currently gets a generic mmsplice result from the mmsplice service.
+  // will be changed to consider user input in future sprint
+  let mmsplice_result;
+  await callMMSplice({
+    hg: 38,
+    variant: 'chr8-140300616-T-G'
+  }).then((out) => {
+    mmsplice_result = out;
+  });
+
+  return res.json({
+    response: {
+      mmsplice_result
+    }
+  });
 });
 
 app.use((req: Request, res: Response) => {
