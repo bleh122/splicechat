@@ -193,7 +193,8 @@ app.post('/query', async (req: Request, res: Response) => {
 
 app.get('/mmsplice', async (req: Request, res: Response) => {
   // currently gets a generic mmsplice result from the mmsplice service.
-  // will be changed to consider user input in future sprint
+  // will be changed to consider user input in sprint 3.
+
   let mmsplice_result;
   await callMMSplice({
     hg: 38,

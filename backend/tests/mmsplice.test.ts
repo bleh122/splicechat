@@ -13,6 +13,8 @@ describe('MMSplice Microservice Integration Tests', () => {
 
   describe('Error cases', () => {
     it('should return an error message for an invalid variant', async () => {
+      // to implement in sprint 3.
+
       // const opts = {
       //   hg: 38,
       //   variant: 'invalid-variant'
