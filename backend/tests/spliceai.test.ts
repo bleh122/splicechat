@@ -1,4 +1,4 @@
-import { call } from '../apis/spliceai';
+import { callSpliceAi } from '../apis/spliceai';
 
 describe('SpliceAI API Integration Tests', () => {
   it('should return valid data for a correct API call', async () => {
@@ -8,7 +8,7 @@ describe('SpliceAI API Integration Tests', () => {
       variant: 'chr8-140300616-T-G'
     };
 
-    const result = await call(opts);
+    const result = await callSpliceAi(opts);
 
     expect(result).toBeDefined();
     expect(result.hg).toBe('38');
@@ -40,7 +40,7 @@ describe('SpliceAI API Integration Tests', () => {
         variant: 'invalid-variant'
       };
 
-      const result = await call(opts);
+      const result = await callSpliceAi(opts);
 
       expect(result).toBeDefined();
       expect(result.error).toBeDefined();
@@ -53,7 +53,7 @@ describe('SpliceAI API Integration Tests', () => {
         variant: 'chr8-140300616-T-G'
       };
 
-      const result = await call(opts);
+      const result = await callSpliceAi(opts);
       expect(result).toBeDefined();
       expect(result.error).toBeDefined();
       expect(result.error).toBe('The SpliceAI model did not return any scores for chr8-140300616-T-G. This may be because the variant does not overlap any exons or introns defined by the GENCODE \'basic\' annotation.');

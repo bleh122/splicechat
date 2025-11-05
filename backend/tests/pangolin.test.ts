@@ -1,4 +1,4 @@
-import { call } from '../apis/pangolin';
+import { callPangolin } from '../apis/pangolin';
 
 describe('Pangolin API Integration Tests', () => {
   it('should return valid data for a correct API call', async () => {
@@ -7,7 +7,7 @@ describe('Pangolin API Integration Tests', () => {
       variant: 'chr8-140300616-T-G'
     };
 
-    const result = await call(opts);
+    const result = await callPangolin(opts);
 
     expect(result).toBeDefined();
     expect(result.hg).toBe('38');
@@ -40,7 +40,7 @@ describe('Pangolin API Integration Tests', () => {
         variant: 'invalid-variant'
       };
 
-      const result = await call(opts);
+      const result = await callPangolin(opts);
 
       expect(result).toBeDefined();
       expect(result.error).toBeDefined();
@@ -53,7 +53,7 @@ describe('Pangolin API Integration Tests', () => {
         variant: 'chr8-140300616-T-G'
       };
 
-      const result = await call(opts);
+      const result = await callPangolin(opts);
       expect(result).toBeDefined();
       expect(result.error).toBeDefined();
       expect(result.error).toBe('Pangolin was unable to compute scores for this variant');
