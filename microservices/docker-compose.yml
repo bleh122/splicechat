@@ -1,0 +1,5 @@
+services:
+  mmsplice:
+    build: ./mmsplice
+    ports:
+      - "8000:5000" # external port 8000 to docker container port 5000
