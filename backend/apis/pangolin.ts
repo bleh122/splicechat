@@ -45,7 +45,7 @@ export interface PangolinResult {
   error?: string;
 }
 
-const call_pangolin = async function (opts: CallOptions): Promise<PangolinResult> {
+const callPangolin = async function (opts: CallOptions): Promise<PangolinResult> {
   try {
     const baseUrl = `https://pangolin-${opts.hg}-xwkwwwxdwq-uc.a.run.app/pangolin/`;
     const params: Record<string, string | number> = {
@@ -69,4 +69,4 @@ const call_pangolin = async function (opts: CallOptions): Promise<PangolinResult
   }
 };
 
-export { call_pangolin };
+export { callPangolin };

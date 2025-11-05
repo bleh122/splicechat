@@ -1,5 +1,5 @@
-import { PangolinResult, call_pangolin } from '../apis/pangolin.js';
-import { SpliceAIResult, call_splice_ai } from '../apis/spliceai.js';
+import { PangolinResult, callPangolin } from '../apis/pangolin.js';
+import { SpliceAIResult, callSpliceAi } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
 import { CallOptions } from '../apis/common.js';
 import OpenAI from 'openai';
@@ -142,7 +142,7 @@ app.post('/query', async (req: Request, res: Response) => {
   // obtain spliceAI and pangolin results
   let pangolin_result: PangolinResult | undefined = undefined;
   if (contents[i].variant) {
-    await call_pangolin(contents[i].variant as CallOptions).then((out) => {
+    await callPangolin(contents[i].variant as CallOptions).then((out) => {
       pangolin_result = out;
     });
   } else {
@@ -151,7 +151,7 @@ app.post('/query', async (req: Request, res: Response) => {
   }
   let spliceai_result: SpliceAIResult | undefined = undefined;
   if (contents[i].variant) {
-    await call_splice_ai(contents[i].variant as CallOptions).then((out) => {
+    await callSpliceAi(contents[i].variant as CallOptions).then((out) => {
       spliceai_result = out;
     });
   } else {
