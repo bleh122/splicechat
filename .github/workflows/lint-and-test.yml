@@ -42,7 +42,7 @@ jobs:
       - name: Build and run with Docker Compose
         run: |
          cd ../microservices
-         docker compose up
+         docker compose up -d
          cd ../backend
 
       - name: Setup Node.js
