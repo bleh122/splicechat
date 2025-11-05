@@ -39,6 +39,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Build and run with Docker Compose
+        run: |
+         cd ../microservices
+         docker compose up -d
+         cd ../backend
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
