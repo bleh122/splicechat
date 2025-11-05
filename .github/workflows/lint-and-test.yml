@@ -16,25 +16,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: "npm"
 
-      - name: Frontend: install dependencies
+      - name: "Frontend: install dependencies"
         working-directory: frontend
         run: npm ci
 
-      - name: Frontend: lint
+      - name: "Frontend: lint"
         working-directory: frontend
         run: npm run lint
 
-      - name: Backend: install dependencies
+      - name: "Backend: install dependencies"
         working-directory: backend
         run: npm ci
 
-      - name: Backend: lint
+      - name: "Backend: lint"
         working-directory: backend
         run: npm run lint
 
-      - name: Backend: tests
+      - name: "Backend: tests"
         working-directory: backend
         run: npm test
