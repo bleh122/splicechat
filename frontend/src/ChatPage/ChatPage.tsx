@@ -37,7 +37,22 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
       createdAt: Date.now(),
       status: 'sent'
     };
-    setMessages((prev) => [...prev, userMsg]);
+
+    if (!isValidVariant(text) && messages.length == 0) {
+      alert('Please input a genetic splice variant prior to asking natural language queries');
+      return;
+    }
+
+
+    const pendingMsg: Message = {
+      id: uid(),
+      role: 'assistant',
+      content: 'Waiting for response from server...',
+      createdAt: Date.now(),
+      status: 'sending'
+    };
+
+    setMessages((prev) => [...prev, userMsg, pendingMsg]);
     busy.current = true;
 
     const chatContext = stateManager.getChatContext();
