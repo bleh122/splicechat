@@ -31,7 +31,7 @@ describe('Pangolin API Integration Tests', () => {
         expect(nonZeroScore).toHaveProperty('SG_REF');
       }
     }
-  });
+  }, 15000);
 
   describe('Error cases', () => {
     it('should return an error message for an invalid variant', async () => {
@@ -45,7 +45,7 @@ describe('Pangolin API Integration Tests', () => {
       expect(result).toBeDefined();
       expect(result.error).toBeDefined();
       expect(result.error).toBe('Unable to parse variant: invalid-variant');
-    });
+    }, 15000);
 
     it('should return an error message for a variant with no scores', async () => {
       const opts = {
@@ -57,6 +57,6 @@ describe('Pangolin API Integration Tests', () => {
       expect(result).toBeDefined();
       expect(result.error).toBeDefined();
       expect(result.error).toBe('Pangolin was unable to compute scores for this variant');
-    });
+    }, 15000);
   });
 });

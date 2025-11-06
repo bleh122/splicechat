@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import Markdown from 'react-markdown';
 import type { Message } from '../types/chat';
+
 
 type Props = { msg: Message };
 
@@ -65,7 +67,7 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
   return (
     <div style={row}>
       <div style={bubble}>
-        <div>{msg.content}</div>
+        <div><Markdown>{msg.content}</Markdown></div>
 
         <div style={meta}>
           <span>
@@ -85,9 +87,11 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
             </button>
             {open && (
               <div
-                style={detailsBox}
-                dangerouslySetInnerHTML={{ __html: msg.detailsHtml ?? '' }}
-              />
+                style={detailsBox}>
+                <div style={{'all': 'initial'}}>
+                  <Markdown>{msg.detailsHtml}</Markdown>
+                </div>
+              </div>
             )}
           </div>
         )}

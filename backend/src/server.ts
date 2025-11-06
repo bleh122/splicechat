@@ -6,6 +6,7 @@ import OpenAI from 'openai';
 import { callMMSplice } from '../apis/mmsplice.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { isValidVariant } from './queryValidator.js';
 import morgan from 'morgan';
 import process from 'process';
 
@@ -103,7 +104,11 @@ function buildLLMMessages(
   const systemPrompt =
     'You are a genomics assistant. Summarize SpliceAI and Pangolin predictions clearly and briefly. ' +
     'Highlight agreement or disagreement, and note uncertainty. Use only the provided data; do not speculate. ' +
-    'Return well-structured, readable text.';
+    'Place focus on DS scores to resultantly provide a judgement on the likelihood of the input variant' +
+    'to be disease-causing. Produce your output in the following general structure of a result section, then a details section, where "result" is a short summary of the judgement with justification for why, and ' +
+    '"details" contains more text, providing lists of the significant results from SpliceAI and Pangolin (such as DS scores), and ' +
+    'the steps that were followed to create our final judgement.' +
+    'Have the strings in these fields be well structured, broken into sections if needed by newlines.';
 
   // summarise both model outputs to avoid overloading the prompt
   const context = {
@@ -128,8 +133,59 @@ function buildLLMMessages(
   const latest = history[history.length - 1];
   messages.push({
     role: 'user',
-    content: `${latest.message}\n\n[structured_context]\n${JSON.stringify(context).slice(0, 8000)}`
+    content: `${latest.message}\n\n[structured_context]\n${JSON.stringify(context).slice(-8000, -1)}`
   });
+
+  return messages;
+}
+
+// this is used to build the query that is sent to openai to find out if the user wants to send a
+// splice variant query or is asking a natural language query
+function buildLLMMessagesVariantQuery(
+  contents: RequestContents[]
+): OpenAI.Chat.Completions.ChatCompletionMessageParam[] {
+
+  // convert your chat history array into a simple [message, response] list
+  const history = contents.map(c => ({
+    message: c.message,
+    response: c.response ?? undefined
+  }));
+
+  // define the system role to set the model's behaviour
+  const systemPrompt =
+    'You are a genomics assistant with the purpose of helping either to turn our natural ' +
+    'language query into a splice variant based on history, or to return our original natural ' +
+    'language query. Currently, we are providing a chat with a history, and your ' +
+    'goal is to determine whether the user is requesting a splice variant, in which case you ' +
+    'respond with the variant that the user wishes to test as a short message of the format ' +
+    '"chr<int=chromosome>:<int=position>:<str(all caps)=reference allele>:<str(all caps)=alternate allele>" ' +
+    'without the quotation marks (it is possible that you may have ' +
+    'to interpret the users previous messages to gather the context required to determine what ' +
+    'variant they wish to test), or a natural language query, in which case you respond with a repetition of the originally supplied message unchanged.';
+
+  // summarise both model outputs to avoid overloading the prompt
+
+
+  // start building OpenAI-style message array
+  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+    { role: 'system', content: systemPrompt }
+  ];
+
+  // add previous conversation turns (except the latest one)
+  for (const turn of history.slice(0, -1)) {
+    messages.push({ role: 'user', content: turn.message });
+    if (turn.response) {
+      messages.push({ role: 'assistant', content: String(turn.response) });
+    }
+  }
+
+  // append the latest user message + structured results context
+  const latest = history[history.length - 1];
+  messages.push({
+    role: 'user',
+    content: `${latest.message}}`
+  });
+  
 
   return messages;
 }
@@ -138,6 +194,36 @@ function buildLLMMessages(
 app.post('/query', async (req: Request, res: Response) => {
   const contents: RequestContents[] = req.body;
   const i = contents.length - 1;
+
+  // initial query to openai to ask it whether the user is asking to test a new variant or not
+  if (!contents[i].variant) {
+    // start building OpenAI-style message array
+    const llmMessages = buildLLMMessagesVariantQuery(contents);
+
+    let llmText = '';
+    try {
+      const completion = await client.chat.completions.create({
+        model: 'gpt-4o-mini',
+        temperature: 0.2,
+        messages: llmMessages
+      });
+      llmText = completion.choices?.[0]?.message?.content ?? '';
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        console.error('OpenAI error:', err.message);
+      } else {
+        console.error('OpenAI error:', err);
+      }
+      llmText = 'Sorry — the model could not generate a response.';
+    }
+
+    if (isValidVariant(llmText.trim())) {
+      contents[i].variant = {
+        hg: 38,
+        variant: llmText.trim()
+      };
+    }
+  }
 
   // obtain spliceAI and pangolin results
   let pangolin_result: PangolinResult | undefined = undefined;
