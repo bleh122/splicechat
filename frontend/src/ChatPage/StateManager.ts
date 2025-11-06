@@ -66,13 +66,24 @@ class ChatContext {
         status: 'sent'
       });
 
+      let responseContent = curr.response;
+      let responseDetails = JSON.stringify(curr.prev_results?.pangolin) + '\n\n' + JSON.stringify(curr.prev_results?.splice_ai);
+      const responseSplit = curr.response.split('**Details:**', 2);
+
+      if (responseSplit[0] !== undefined && responseSplit[1] !== undefined) {
+        // have to check in this way for tslint to be happy, instead of responseSplit.length == 2...
+        responseContent = responseSplit[0];
+        responseDetails = '**Details:**' + responseSplit[1];
+      }
+
       retval.push({
         id: uid(),
         role: 'assistant',
-        content: curr.response,
+        content: responseContent,
+
         createdAt: Date.now(),
         status: 'sent',
-        detailsHtml: JSON.stringify(curr.prev_results?.pangolin) + '\n\n' + JSON.stringify(curr.prev_results?.splice_ai)
+        detailsHtml: responseDetails
       });
     });
 

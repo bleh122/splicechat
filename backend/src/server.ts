@@ -103,7 +103,11 @@ function buildLLMMessages(
   const systemPrompt =
     'You are a genomics assistant. Summarize SpliceAI and Pangolin predictions clearly and briefly. ' +
     'Highlight agreement or disagreement, and note uncertainty. Use only the provided data; do not speculate. ' +
-    'Return well-structured, readable text.';
+    'Place focus on DS scores to resultantly provide a judgement on the likelihood of the input variant' +
+    'to be disease-causing. Produce your output in the following general structure of a result section, then a details section, where "result" is a short summary of the judgement with justification for why, and ' +
+    '"details" contains more text, providing lists of the significant results from SpliceAI and Pangolin (such as DS scores), and ' +
+    'the steps that were followed to create our final judgement.' +
+    'Have the strings in these fields be well structured, broken into sections if needed by newlines.';
 
   // summarise both model outputs to avoid overloading the prompt
   const context = {
