@@ -6,3 +6,11 @@ After cloning this repository and changing the current directory to be that of t
 ```bash
 bash git_scripts/setup_pre_commit.sh
 ```
+along with the following commands to install any dependencies for the project
+```bash
+cd frontend && npm i && cd ../backend && npm i && cd ..
+```
+
+The backend server can be run using the command `npm run start` in the `./backend` directory.
+
+The frontend webapp can be run using the command `npm run dev`in the `./frontend` directory.
