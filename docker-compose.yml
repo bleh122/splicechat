@@ -1,0 +1,26 @@
+services:
+  # Backend server/main controller is run as an individual container
+  backend:
+    # Since it doesn't have any dependencies apart from what is present in the 'backend' directory
+    # and what is subsequently installed within that directory, we can build it from the dockerfile
+    # in its directory along with its associated context
+    build: ./backend
+    environment:
+      # For privacy/security concerns, users should provide their OpenAI API key in a .env file
+      - OPENAI_API_KEY=${EXT_OPENAI_API_KEY}
+      - HOSTNAME=0.0.0.0
+    ports:
+      - "8080:8080" # We map the container's 8080 port to our local machine's 8080 port
+  # The frontend can be built as a container and accessed via 'localhost:8001'
+  frontend:
+    build:
+      # We require using this build context to allow for the backend code to be present in the
+      # container, as the frontend imports various interfaces and functions from the backend dir
+      context: .
+      dockerfile: ./frontend/Dockerfile
+    ports:
+      - "8001:5173" # We map the container's 5173 port to our local machine's 8001 port
+    environment:
+      - VITE_BACKEND_URL=http://localhost:8080
+    depends_on:
+      - backend # Waits for server to be built first

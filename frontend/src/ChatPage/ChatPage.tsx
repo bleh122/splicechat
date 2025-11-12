@@ -10,10 +10,7 @@ import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
 
 
-// find some other solution for setting this variable (globally in the frontend) later,
-// maybe as some environment variable that is substituted by vite when it builds the app
-const serverIP = 'http://localhost:8080';
-
+const serverIP: string = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
 
 interface ChatPageProps {
   stateManager: StateManager
