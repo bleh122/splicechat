@@ -11,7 +11,7 @@ import morgan from 'morgan';
 import process from 'process';
 
 const PORT = 8080;
-const HOSTNAME = 'localhost';
+const HOSTNAME = process.env['HOSTNAME'] ?? 'localhost';
 
 const app = express();
 app.use(json());

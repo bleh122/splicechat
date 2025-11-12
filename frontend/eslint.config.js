@@ -28,13 +28,6 @@ export default defineConfig([
       'comma-dangle': ['error', 'never'],
       'indent': ['error', 2],
       'semi': ['error', 'always'],
-      'sort-imports': ['error', {
-        'allowSeparatedGroups': false,
-        'ignoreCase': false,
-        'ignoreDeclarationSort': false,
-        'ignoreMemberSort': false,
-        'memberSyntaxSortOrder': ['none', 'all', 'multiple', 'single'],
-      }],
       'quotes': ['error', 'single'],
       '@stylistic/linebreak-style': ['error', 'unix'],
     },
