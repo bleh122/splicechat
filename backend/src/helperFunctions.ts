@@ -4,10 +4,13 @@ import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
 import { variantExtractionPrompt } from '../prompts/systemPrompts.js';
 
-// Input: Takes in the user's natural language query, and sends it to openai for processing.
-// Output: Returns a
-// this is used to build the query that is sent to openai to find out if the user wants to send a
-// splice variant query or is asking a natural language query
+/**
+ * Processes user queries to extract variant specifications or confirm natural language questions.
+ *
+ * @param {RequestContents[]} contents - Chat history with messages and responses
+ * @param {OpenAI} client - OpenAI client instance
+ * @returns {Promise<string>} Extracted variant (chr:pos:ref:alt) or original message
+ */
 async function preprocessNaturalLanguageQuery(
   contents: RequestContents[],
   client: OpenAI
@@ -58,7 +61,12 @@ async function preprocessNaturalLanguageQuery(
   return llmText;
 }
 
-//Helpers to summarise tool outputs before sending to LLM
+/**
+ * Summarizes SpliceAI results to top 3 scores to reduce LLM token usage.
+ *
+ * @param {SpliceAIResult | null | undefined} r - SpliceAI result to summarize
+ * @returns {object | null} Condensed result with top 3 transcript scores or null
+ */
 function summariseSpliceAI(r?: SpliceAIResult | null) {
   if (!r) return null;
   return {
@@ -86,6 +94,12 @@ function summariseSpliceAI(r?: SpliceAIResult | null) {
   };
 }
 
+/**
+ * Summarizes Pangolin results to top 3 scores to reduce LLM token usage.
+ *
+ * @param {PangolinResult | null | undefined} r - Pangolin result to summarize
+ * @returns {object | null} Condensed result with top 3 transcript scores or null
+ */
 function summarisePangolin(r?: PangolinResult | null) {
   if (!r) return null;
   return {
@@ -109,9 +123,15 @@ function summarisePangolin(r?: PangolinResult | null) {
   };
 }
 
-// build OpenAI chat messages from history + compact tool context
-// Input: Message history in the form of contents, provided system prompt, previous results from apis
-// Output: An array of OpenAI chat completions, to be used for sending a query to OpenAI
+/**
+ * Builds OpenAI message array from chat history and API results.
+ *
+ * @param {RequestContents[]} contents - Chat history with messages and responses
+ * @param {string} systemPrompt - System prompt for LLM behavior
+ * @param {SpliceAIResult} [spliceai_result] - Optional SpliceAI predictions
+ * @param {PangolinResult} [pangolin_result] - Optional Pangolin predictions
+ * @returns {OpenAI.Chat.Completions.ChatCompletionMessageParam[]} Formatted messages for OpenAI
+ */
 function buildLLMMessages(
   contents: RequestContents[],
   systemPrompt: string,
