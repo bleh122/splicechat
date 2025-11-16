@@ -2,9 +2,10 @@ import OpenAI from 'openai';
 import { RequestContents } from './server';
 import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
+import { variantExtractionPrompt } from '../prompts/systemPrompts.js';
 
 // Input: Takes in the user's natural language query, and sends it to openai for processing.
-// Output: Returns a 
+// Output: Returns a
 // this is used to build the query that is sent to openai to find out if the user wants to send a
 // splice variant query or is asking a natural language query
 async function preprocessNaturalLanguageQuery(
@@ -17,22 +18,9 @@ async function preprocessNaturalLanguageQuery(
     response: c.response ?? undefined
   }));
 
-  // define the system role to set the model's behaviour
-  const systemPrompt =
-    'You are a genomics assistant with the purpose of helping either to turn our natural ' +
-    'language query into a splice variant based on history, or to return our original natural ' +
-    'language query. Currently, we are providing a chat with a history, and your ' +
-    'goal is to determine whether the user is requesting a splice variant, in which case you ' +
-    'respond with the variant that the user wishes to test as a short message of the format ' +
-    '"chr<int=chromosome>:<int=position>:<str(all caps)=reference allele>:<str(all caps)=alternate allele>" ' +
-    'without the quotation marks (it is possible that you may have ' +
-    'to interpret the users previous messages to gather the context required to determine what ' +
-    'variant they wish to test), or a natural language query, in which case you respond with a repetition of the originally supplied message unchanged.';
-
-
   // start building OpenAI-style message array
   const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-    { role: 'system', content: systemPrompt }
+    { role: 'system', content: variantExtractionPrompt }
   ];
 
   // add previous conversation turns (except the latest one)
@@ -50,8 +38,6 @@ async function preprocessNaturalLanguageQuery(
     content: `${latest.message}}`
   });
 
-
-
   let llmText = '';
   try {
     const completion = await client.chat.completions.create({
@@ -68,7 +54,6 @@ async function preprocessNaturalLanguageQuery(
     }
     llmText = 'Sorry — the model could not generate a response.';
   }
-
 
   return llmText;
 }
@@ -168,8 +153,6 @@ function buildLLMMessages(
 
   return messages;
 }
-
-
 
 export {
   preprocessNaturalLanguageQuery,

@@ -10,7 +10,7 @@ import { isValidVariant } from './queryValidator.js';
 import morgan from 'morgan';
 import process from 'process';
 import { buildLLMMessages, preprocessNaturalLanguageQuery } from './helperFunctions.js';
-import { analysisSystemPrompt, naturalLangSystemPrompt } from './constants.js';
+import { analysisSystemPrompt, naturalLangSystemPrompt } from '../prompts/systemPrompts.js';
 
 const PORT = 8080;
 const HOSTNAME = process.env['HOSTNAME'] ?? 'localhost';
