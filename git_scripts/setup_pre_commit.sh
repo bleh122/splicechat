@@ -1,5 +1,20 @@
 #! /usr/bin/env bash
 
+###############################################################################
+# Setup Pre-Commit Hook
+#
+# Configures a Git pre-commit hook that automatically runs linting and tests
+# before each commit to ensure code quality and prevent broken commits.
+#
+# Usage: bash git_scripts/setup_pre_commit.sh
+#
+# The hook will:
+# - Run ESLint auto-fix on frontend code
+# - Run ESLint auto-fix on backend code
+# - Execute backend test suite
+# - Prevent commit if any step fails
+###############################################################################
+
 cat > .git/hooks/pre-commit << 'EOF'
 #! /usr/bin/env bash
 
