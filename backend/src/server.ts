@@ -1,3 +1,8 @@
+/**
+ * Express server for genomic variant analysis API.
+ * Handles variant queries, calls SpliceAI/Pangolin APIs, and provides AI-powered analysis.
+ */
+
 import { PangolinResult, callPangolin } from '../apis/pangolin.js';
 import { SpliceAIResult, callSpliceAi } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
@@ -20,11 +25,25 @@ app.use(json());
 app.use(cors());
 app.use(morgan('dev'));
 
+/**
+ * Combined results from neural network prediction APIs.
+ *
+ * @property {SpliceAIResult} splice_ai - SpliceAI prediction results
+ * @property {PangolinResult} pangolin - Pangolin prediction results
+ */
 interface NeuralNetworkResults {
   splice_ai: SpliceAIResult,
   pangolin: PangolinResult
 }
 
+/**
+ * Chat message with variant query and analysis results.
+ *
+ * @property {string} message - User message or variant query
+ * @property {CallOptions | undefined} variant - Parsed variant parameters if present
+ * @property {string | undefined} response - AI-generated response text
+ * @property {NeuralNetworkResults | undefined} prev_results - Previous API prediction results
+ */
 interface RequestContents {
   message: string,
   variant: undefined | CallOptions,
@@ -32,13 +51,25 @@ interface RequestContents {
   prev_results: undefined | NeuralNetworkResults
 }
 
-// create openai client
+/**
+ * OpenAI client for variant analysis and natural language processing.
+ * API key loaded from OPENAI_API_KEY environment variable.
+ */
 dotenv.config();
 const client = new OpenAI({
   apiKey: process.env['OPENAI_API_KEY']
 });
 
-// REST routes here
+/**
+ * POST /query - Main endpoint for variant analysis and natural language queries.
+ *
+ * Processes chat history to either:
+ * 1. Extract and analyze a new variant using SpliceAI/Pangolin
+ * 2. Answer natural language questions about previous results
+ *
+ * Request body: Array of RequestContents (chat history)
+ * Response: SpliceAI results, Pangolin results, and AI-generated analysis
+ */
 app.post('/query', async (req: Request, res: Response) => {
   const contents: RequestContents[] = req.body;
   const i = contents.length - 1;
@@ -54,7 +85,6 @@ app.post('/query', async (req: Request, res: Response) => {
       };
     }
   }
-
 
   // obtain spliceAI and pangolin results
   let pangolin_result: PangolinResult | undefined = undefined;
@@ -78,7 +108,6 @@ app.post('/query', async (req: Request, res: Response) => {
     // we provide an alternate system prompt to more accurately respond to the user query
     llmMessages = buildLLMMessages(contents, naturalLangSystemPrompt, spliceai_result, pangolin_result);
   }
-
 
   let llmText = '';
   try {
@@ -107,6 +136,14 @@ app.post('/query', async (req: Request, res: Response) => {
   });
 });
 
+/**
+ * GET /mmsplice - Test endpoint for MMSplice predictions.
+ *
+ * Currently returns hardcoded variant results for testing.
+ * Will be updated to accept user input in future sprints.
+ *
+ * Response: MMSplice prediction results
+ */
 app.get('/mmsplice', async (req: Request, res: Response) => {
   // currently gets a generic mmsplice result from the mmsplice service.
   // will be changed to consider user input in sprint 3.
