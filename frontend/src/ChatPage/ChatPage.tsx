@@ -1,3 +1,8 @@
+/**
+ * Main chat interface for genomic variant analysis.
+ * Handles user input, variant queries, and displays AI-powered analysis results.
+ */
+
 import './ChatPage.css';
 import React, { useRef, useState } from 'react';
 import { StateManager, type WrappedQueryResponse } from './StateManager';
@@ -9,20 +14,43 @@ import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
 
+const serverIP: string =
+  import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
 
-const serverIP: string = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
-
+/**
+ * Props for ChatPage component.
+ *
+ * @property {StateManager} stateManager - State manager for chat history and context
+ */
 interface ChatPageProps {
-  stateManager: StateManager
+  stateManager: StateManager;
 }
 
-
+/**
+ * Generates a unique identifier for messages.
+ *
+ * @returns {string} Random alphanumeric ID
+ */
 function uid() {
   return Math.random().toString(36).slice(2);
 }
 
-const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
-  const [messages, setMessages] = useState<Message[]>(stateManager.getChatContext().createDisplayMessageObjects());
+/**
+ * Chat page component for variant analysis interface.
+ *
+ * Provides a conversational UI for:
+ * - Submitting genetic variants for analysis
+ * - Asking natural language questions about results
+ * - Viewing SpliceAI and Pangolin predictions
+ * - Accessing external genomics resources
+ *
+ * @param {ChatPageProps} props - Component props with state manager
+ * @returns {JSX.Element} Chat interface with sidebar navigation and message area
+ */
+const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager }) => {
+  const [messages, setMessages] = useState<Message[]>(
+    stateManager.getChatContext().createDisplayMessageObjects()
+  );
   const busy = useRef(false);
 
   const send = async (text: string) => {
@@ -36,10 +64,11 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
     };
 
     if (!isValidVariant(text) && messages.length == 0) {
-      alert('Please input a genetic splice variant prior to asking natural language queries');
+      alert(
+        'Please input a genetic splice variant prior to asking natural language queries'
+      );
       return;
     }
-
 
     const pendingMsg: Message = {
       id: uid(),
@@ -67,8 +96,10 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
     chatContext.processNewMessage(text, variantTarget);
     if (variantTarget === undefined) {
       chatContext.processNewReponse({
-        pangolin_result: chatContext.messages[-2]?.prev_results?.pangolin as PangolinResult,
-        spliceai_result: chatContext.messages[-2]?.prev_results?.splice_ai as SpliceAIResult,
+        pangolin_result: chatContext.messages[-2]?.prev_results
+          ?.pangolin as PangolinResult,
+        spliceai_result: chatContext.messages[-2]?.prev_results
+          ?.splice_ai as SpliceAIResult,
         llm: { text: '' }
       });
     }
@@ -89,7 +120,10 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
         chatContext.processNewReponse(data.response);
 
         setMessages(chatContext.createDisplayMessageObjects());
-        window.localStorage.setItem('history', JSON.stringify(stateManager.getChatContext().serialiseChatToJSON()));
+        window.localStorage.setItem(
+          'history',
+          JSON.stringify(stateManager.getChatContext().serialiseChatToJSON())
+        );
       });
 
     busy.current = false;
@@ -107,19 +141,40 @@ const ChatPage: React.FC<ChatPageProps> = ({stateManager: stateManager}) => {
 
             <nav className="nav-group">
               <div className="nav-title">Navigation</div>
-              <button className="nav-item active" type="button">💬 Chat</button>
-              <button className="nav-item" type="button">📜 History</button>
-              <button className="nav-item" type="button">🧫 Datasets</button>
-              <button className="nav-item" type="button">📈 Analytics</button>
+              <button className="nav-item active" type="button">
+                💬 Chat
+              </button>
+              <button className="nav-item" type="button">
+                📜 History
+              </button>
+              <button className="nav-item" type="button">
+                🧫 Datasets
+              </button>
+              <button className="nav-item" type="button">
+                📈 Analytics
+              </button>
             </nav>
 
             <nav className="nav-group">
               <div className="nav-title">Resources</div>
-              <a className="nav-item link" href="https://spliceailookup.broadinstitute.org/" target="_blank" rel="noreferrer">SpliceAI Lookup</a>
-              <a className="nav-item link" href="https://biomni.stanford.edu/" target="_blank" rel="noreferrer">Biomni Portal</a>
+              <a
+                className="nav-item link"
+                href="https://spliceailookup.broadinstitute.org/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                SpliceAI Lookup
+              </a>
+              <a
+                className="nav-item link"
+                href="https://biomni.stanford.edu/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Biomni Portal
+              </a>
             </nav>
           </div>
-
         </aside>
 
         <main className="chat-main">

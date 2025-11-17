@@ -1,14 +1,27 @@
+/**
+ * State management for chat interface and variant analysis history.
+ * Manages conversation context, message storage, and data serialization.
+ */
+
 import type { NeuralNetworkResults, RequestContents } from '../../../backend/src/server';
 import type { CallOptions } from '../../../backend/apis/common';
 import type { Message } from '../types/chat';
 import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 
-
+/**
+ * Generates a unique identifier for messages.
+ *
+ * @returns {string} Random alphanumeric ID
+ */
 function uid() {
   return Math.random().toString(36).slice(2);
 }
 
+/**
+ * Manages chat sessions and conversation context.
+ * Currently supports single chat, designed for future multi-chat support.
+ */
 class StateManager {
   // leaving it with this pointless abstraction for the future case
   // where we let a user have multiple different chats in a single session
@@ -23,6 +36,10 @@ class StateManager {
   }
 }
 
+/**
+ * Stores and manages chat message history with variant analysis results.
+ * Handles serialization/deserialization and conversion to UI message format.
+ */
 class ChatContext {
   messages: MessageResponseTuple[];
 
@@ -91,6 +108,10 @@ class ChatContext {
   }
 }
 
+/**
+ * Pairs a user message with variant query data and AI response.
+ * Implements RequestContents for server communication.
+ */
 class MessageResponseTuple implements RequestContents {
   message: string;
   variant: undefined | CallOptions;
@@ -126,16 +147,33 @@ class MessageResponseTuple implements RequestContents {
   }
 }
 
+/**
+ * Wrapper for server query response.
+ *
+ * @property {QueryResponse} response - The query response data
+ */
 interface WrappedQueryResponse {
   response: QueryResponse;
 }
 
+/**
+ * Server response containing variant predictions and AI analysis.
+ *
+ * @property {PangolinResult} pangolin_result - Pangolin prediction results
+ * @property {SpliceAIResult} spliceai_result - SpliceAI prediction results
+ * @property {TextWrapperObject} llm - AI-generated analysis text
+ */
 interface QueryResponse {
   pangolin_result: PangolinResult;
   spliceai_result: SpliceAIResult;
   llm: TextWrapperObject;
 }
 
+/**
+ * Wrapper for text content.
+ *
+ * @property {string} text - The text content
+ */
 interface TextWrapperObject {
   text: string;
 }
