@@ -1,10 +1,33 @@
+/**
+ * Message bubble component for chat interface.
+ * Displays user and assistant messages with optional expandable details.
+ */
+
 import React, { useState } from 'react';
 import Markdown from 'react-markdown';
 import type { Message } from '../types/chat';
 
-
+/**
+ * Props for MessageBubble component.
+ *
+ * @property {Message} msg - Message data to display
+ */
 type Props = { msg: Message };
 
+/**
+ * Chat message bubble with Markdown support and expandable details.
+ *
+ * Features:
+ * - User messages align right with blue gradient background
+ * - Assistant messages align left with white gradient background
+ * - Markdown rendering for formatted content
+ * - Collapsible details section for additional information
+ * - Status indicators (sending, error)
+ * - Timestamp display
+ *
+ * @param {Props} props - Component props with message data
+ * @returns {JSX.Element} Styled message bubble
+ */
 export const MessageBubble: React.FC<Props> = ({ msg }) => {
   const [open, setOpen] = useState(false);
 

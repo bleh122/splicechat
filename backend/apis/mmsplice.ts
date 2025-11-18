@@ -2,6 +2,29 @@ import { CallOptions } from './common';
 import axios from 'axios';
 // import { isValidVariant } from '../src/queryValidator';
 
+/**
+ * MMSplice prediction result for a single exon.
+ *
+ * @property {string} id - Unique identifier for this prediction
+ * @property {number} delta_logit_psi - Change in percent spliced in (PSI) logit score
+ * @property {string} exons - Exon information
+ * @property {string} exon_id - Exon ID
+ * @property {string} gene_id - Gene ID
+ * @property {string} gene_name - Gene name
+ * @property {string} transcript_id - Transcript ID
+ * @property {number} ref_acceptorIntron - Reference acceptor intron score
+ * @property {number} ref_acceptor - Reference acceptor site score
+ * @property {number} ref_exon - Reference exon score
+ * @property {number} ref_donor - Reference donor site score
+ * @property {number} ref_donorIntron - Reference donor intron score
+ * @property {number} alt_acceptorIntron - Alternate acceptor intron score
+ * @property {number} alt_acceptor - Alternate acceptor site score
+ * @property {number} alt_exon - Alternate exon score
+ * @property {number} alt_donor - Alternate donor site score
+ * @property {number} alt_donorIntron - Alternate donor intron score
+ * @property {number} pathogenicity - Predicted pathogenicity score
+ * @property {number} efficiency - Splicing efficiency score
+ */
 interface MMSpliceResult {
   id: string;
   delta_logit_psi: number;
@@ -24,6 +47,13 @@ interface MMSpliceResult {
   efficiency: number;
 }
 
+/**
+ * Calls the MMSplice microservice to predict splice variant effects.
+ *
+ * @param {CallOptions} opts - API call parameters
+ * @returns {Promise<MMSpliceResult[]>} Array of MMSplice predictions per exon
+ * @throws {Error} If microservice request fails
+ */
 const callMMSplice = async function (
   opts: CallOptions
 ): Promise<MMSpliceResult[]> {

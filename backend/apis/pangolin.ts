@@ -1,6 +1,25 @@
 import { CallOptions } from './common';
 import axios from 'axios';
 
+/**
+ * Pangolin score data for a single transcript.
+ *
+ * @property {string} DS_SG - Delta score for splice gain
+ * @property {string} DS_SL - Delta score for splice loss
+ * @property {number} DP_SG - Delta position for splice gain
+ * @property {number} DP_SL - Delta position for splice loss
+ * @property {string} SG_REF - Reference splice gain score
+ * @property {string} SG_ALT - Alternate splice gain score
+ * @property {string} SL_REF - Reference splice loss score
+ * @property {string} SL_ALT - Alternate splice loss score
+ * @property {string} g_id - Gene ID
+ * @property {string} g_name - Gene name
+ * @property {string} t_id - Transcript ID
+ * @property {string} t_priority - Transcript priority
+ * @property {string[]} t_refseq_ids - RefSeq transcript IDs
+ * @property {string} t_strand - Strand orientation (+ or -)
+ * @property {string} t_type - Transcript type
+ */
 interface PangolinScore {
   DS_SG: string;
   DS_SL: string;
@@ -19,6 +38,15 @@ interface PangolinScore {
   t_type: string;
 }
 
+/**
+ * Non-zero splice scores at specific genomic positions.
+ *
+ * @property {number} pos - Position relative to variant
+ * @property {string} SL_REF - Reference splice loss score
+ * @property {string} SL_ALT - Alternate splice loss score
+ * @property {string} SG_REF - Reference splice gain score
+ * @property {string} SG_ALT - Alternate splice gain score
+ */
 interface PangolinNonZeroScore {
   pos: number;
   SL_REF: string;
@@ -27,6 +55,25 @@ interface PangolinNonZeroScore {
   SG_ALT: string;
 }
 
+/**
+ * Complete response from Pangolin API containing variant predictions.
+ *
+ * @property {number} distance - Distance parameter used
+ * @property {string} hg - Genome build version
+ * @property {string} variant - Input variant string
+ * @property {string} mask - Masking mode (0 for raw, 1 for masked)
+ * @property {string} [genomeVersion] - Detailed genome version
+ * @property {string} [chrom] - Chromosome
+ * @property {number} [pos] - Position
+ * @property {string} [ref] - Reference allele
+ * @property {string} [alt] - Alternate allele
+ * @property {PangolinScore[]} [scores] - Transcript-level predictions
+ * @property {string} source - API source identifier
+ * @property {PangolinNonZeroScore[]} [allNonZeroScores] - All non-zero scores
+ * @property {string} [allNonZeroScoresStrand] - Strand for non-zero scores
+ * @property {string} [allNonZeroScoresTranscriptId] - Transcript ID for non-zero scores
+ * @property {string} [error] - Error message if request failed
+ */
 export interface PangolinResult {
   distance: number;
   hg: string;
@@ -45,6 +92,13 @@ export interface PangolinResult {
   error?: string;
 }
 
+/**
+ * Calls the Pangolin API to predict splice variant effects.
+ *
+ * @param {CallOptions} opts - API call parameters
+ * @returns {Promise<PangolinResult>} Pangolin prediction results
+ * @throws {Error} If API request fails
+ */
 const callPangolin = async function (opts: CallOptions): Promise<PangolinResult> {
   try {
     const baseUrl = `https://pangolin-${opts.hg}-xwkwwwxdwq-uc.a.run.app/pangolin/`;

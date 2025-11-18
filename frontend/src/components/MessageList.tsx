@@ -1,9 +1,31 @@
+/**
+ * Message list component that displays chat conversation with auto-scroll.
+ * Shows empty state when no messages and automatically scrolls to latest message.
+ */
+
 import React, { useEffect, useRef } from 'react';
 import type { Message } from '../types/chat';
 import { MessageBubble } from './MessageBubble';
 
+/**
+ * Props for MessageList component.
+ *
+ * @property {Message[]} messages - Array of messages to display
+ * @property {string} [className] - Optional CSS class name
+ */
 type Props = { messages: Message[]; className?: string };
 
+/**
+ * Scrollable message list with empty state and auto-scroll behavior.
+ *
+ * Features:
+ * - Auto-scrolls to bottom when new messages arrive
+ * - Empty state with variant format example
+ * - Renders messages using MessageBubble component
+ *
+ * @param {Props} props - Component props with messages and optional className
+ * @returns {JSX.Element} Scrollable list of message bubbles
+ */
 export const MessageList: React.FC<Props> = ({ messages, className }) => {
   const endRef = useRef<HTMLDivElement | null>(null);
   const hasMessages = messages.length > 0;

@@ -1,0 +1,2 @@
+
+Information about SpliceAI results: ALLELE=Alternate allele, SYMBOL=Gene symbol, DS_AG=Delta score (acceptor gain), DS_AL=Delta score (acceptor loss), DS_DG=Delta score (donor gain), DS_DL=Delta score (donor loss), DP_AG=Delta position (acceptor gain), DP_AL=Delta position (acceptor loss), DP_DG=Delta position (donor gain), DP_DL=Delta position (donor loss)
