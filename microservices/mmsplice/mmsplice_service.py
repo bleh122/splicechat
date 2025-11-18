@@ -28,7 +28,7 @@ def query():
         tmp_vcf = 'tmp.vcf'
         shutil.copyfile(vcf, tmp_vcf)
         vcf_fp = open(tmp_vcf, 'a')
-        variant =  request.args.get('variant').split('-')
+        variant =  request.args.get('variant').split(':')
         vcf_fp.write(f'{variant[0][3:]}\t{variant[1]}\t.\t{variant[2]}\t{variant[3]}\t117.57\tPASS\t.\n')
         vcf_fp.close()
 
