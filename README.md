@@ -17,10 +17,9 @@ The frontend webapp can be run using the command `npm run dev`in the `./frontend
 
 # Installing MMSplice Microservice Dependencies
 
-### Required whole genome files:
-
 Begin each step from the root directory.
 
+### Required whole genome files:
 ```
 > cd microservices/mmsplice
 > wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/GRCh38.primary_assembly.genome.fa.gz
