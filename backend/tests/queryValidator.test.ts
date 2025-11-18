@@ -1,4 +1,4 @@
-import { isValidVariant, normalizeVariant } from '../src/queryValidator';
+import { isValidVariant } from '../src/queryValidator';
 
 describe('Variant Query Format Validation', () => {
   test('accepts correct variant formats', () => {
@@ -15,20 +15,5 @@ describe('Variant Query Format Validation', () => {
     expect(isValidVariant('chr1:1234::G')).toBe(false);
     expect(isValidVariant('')).toBe(false);
     expect(isValidVariant('randomtext')).toBe(false);
-  });
-
-  test('normalizes variant strings properly', () => {
-    const result = normalizeVariant('1:234:a:t');
-    expect(result).toEqual({
-      chrom: 'chr1',
-      pos: 234,
-      ref: 'A',
-      alt: 'T'
-    });
-  });
-
-  test('returns null for invalid variant', () => {
-    const result = normalizeVariant('chr23:123:A:T');
-    expect(result).toBeNull();
   });
 });

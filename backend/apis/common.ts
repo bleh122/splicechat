@@ -1,7 +1,14 @@
-// Used in SpliceAI and Pangolin
+/**
+ * Common options for calling bioinformatics prediction APIs (SpliceAI, Pangolin, MMSplice).
+ *
+ * @property {number} hg - Genome build version: 37 or 38
+ * @property {string} variant - Variant in format "chrom-pos-ref-alt" (e.g., "chr17-43044295-G-A")
+ * @property {number} [distance] - Distance parameter for prediction models (default: 50)
+ * @property {boolean} [mask] - false for raw scores, true for masked scores (default: false)
+ */
 export interface CallOptions {
-  hg: number; // Genome build (e.g., 38)
-  variant: string; // Variant in the format "chr-pos-ref-alt"
-  distance?: number; // Optional distance parameter
-  mask?: boolean; // Optional mask parameter
+  hg: number;
+  variant: string;
+  distance?: number;
+  mask?: boolean;
 }

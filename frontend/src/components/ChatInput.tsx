@@ -1,15 +1,38 @@
+/**
+ * Chat input component with auto-resizing textarea and send button.
+ * Supports Enter to send and Shift+Enter for new lines.
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 
+/**
+ * Props for ChatInput component.
+ *
+ * @property {boolean} [disabled] - Disables input when true
+ * @property {function} onSend - Callback when message is sent
+ * @property {string} [placeholder] - Placeholder text (default: "Enter message")
+ */
 type Props = {
   disabled?: boolean;
   onSend: (text: string) => void;
   placeholder?: string;
 };
 
+/**
+ * Auto-resizing chat input with send button.
+ *
+ * Features:
+ * - Textarea auto-expands up to 160px height
+ * - Enter sends message, Shift+Enter adds new line
+ * - Disabled state prevents input and sending
+ *
+ * @param {Props} props - Component props
+ * @returns {JSX.Element} Chat input UI with textarea and send button
+ */
 export const ChatInput: React.FC<Props> = ({
   disabled,
   onSend,
-  placeholder = 'Enter message'  
+  placeholder = 'Enter message'
 }) => {
   const [value, setValue] = useState('');
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -51,7 +74,7 @@ export const ChatInput: React.FC<Props> = ({
         className="chat-textarea"
         ref={ref}
         rows={1}
-        placeholder={placeholder} 
+        placeholder={placeholder}
         disabled={disabled}
         value={value}
         onChange={(e) => setValue(e.target.value)}
