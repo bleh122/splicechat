@@ -3,6 +3,7 @@ import { RequestContents } from './server';
 import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
 import { variantExtractionPrompt } from '../prompts/systemPrompts.js';
+import { MMSpliceResult } from '../apis/mmsplice';
 
 /**
  * Processes user queries to extract variant specifications or confirm natural language questions.
@@ -130,13 +131,15 @@ function summarisePangolin(r?: PangolinResult | null) {
  * @param {string} systemPrompt - System prompt for LLM behavior
  * @param {SpliceAIResult} [spliceai_result] - Optional SpliceAI predictions
  * @param {PangolinResult} [pangolin_result] - Optional Pangolin predictions
+ * @param {MMSpliceResult[]} [mmsplice_result] - Optional MMSplice predictions by exon
  * @returns {OpenAI.Chat.Completions.ChatCompletionMessageParam[]} Formatted messages for OpenAI
  */
 function buildLLMMessages(
   contents: RequestContents[],
   systemPrompt: string,
   spliceai_result?: SpliceAIResult,
-  pangolin_result?: PangolinResult
+  pangolin_result?: PangolinResult,
+  mmsplice_result?: MMSpliceResult[]
 ): OpenAI.Chat.Completions.ChatCompletionMessageParam[] {
 
   // convert your chat history array into a simple [message, response] list
@@ -148,7 +151,8 @@ function buildLLMMessages(
   // summarise both model outputs to avoid overloading the prompt
   const context = {
     spliceai: summariseSpliceAI(spliceai_result),
-    pangolin: summarisePangolin(pangolin_result)
+    pangolin: summarisePangolin(pangolin_result),
+    mmsplice: mmsplice_result
   };
 
   // start building OpenAI-style message array

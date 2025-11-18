@@ -8,7 +8,7 @@ import { SpliceAIResult, callSpliceAi } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
 import { CallOptions } from '../apis/common.js';
 import OpenAI from 'openai';
-import { callMMSplice } from '../apis/mmsplice.js';
+import { callMMSplice, MMSpliceResult } from '../apis/mmsplice.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { isValidVariant } from './queryValidator.js';
@@ -33,7 +33,8 @@ app.use(morgan('dev'));
  */
 interface NeuralNetworkResults {
   splice_ai: SpliceAIResult,
-  pangolin: PangolinResult
+  pangolin: PangolinResult,
+  mmsplice: MMSpliceResult[]
 }
 
 /**
@@ -89,24 +90,29 @@ app.post('/query', async (req: Request, res: Response) => {
   // obtain spliceAI and pangolin results
   let pangolin_result: PangolinResult | undefined = undefined;
   let spliceai_result: SpliceAIResult | undefined = undefined;
+  let mmsplice_result: MMSpliceResult[] | undefined = undefined;
   let llmMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
   if (contents[i].variant) {
-    // call pangolin and spliceai to obtain results
+    // call pangolin, spliceai and mmsplice to obtain results
     await callPangolin(contents[i].variant as CallOptions).then((out) => {
       pangolin_result = out;
     });
     await callSpliceAi(contents[i].variant as CallOptions).then((out) => {
       spliceai_result = out;
     });
+    await callMMSplice(contents[i].variant as CallOptions).then((out) => {
+      mmsplice_result = out;
+    }).catch();
 
     // build LLM messages via helper (uses history + compact tool summaries)
-    llmMessages = buildLLMMessages(contents, analysisSystemPrompt, spliceai_result, pangolin_result);
+    llmMessages = buildLLMMessages(contents, analysisSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);
   } else {
     // assume no variant supplied, there are prev results (frontend needs to handle if there are neither)
-    pangolin_result = contents[i-1].prev_results?.pangolin;
-    spliceai_result = contents[i-1].prev_results?.splice_ai;
+    pangolin_result = contents[i - 1].prev_results?.pangolin;
+    spliceai_result = contents[i - 1].prev_results?.splice_ai;
+    mmsplice_result = contents[i - 1].prev_results?.mmsplice;
     // we provide an alternate system prompt to more accurately respond to the user query
-    llmMessages = buildLLMMessages(contents, naturalLangSystemPrompt, spliceai_result, pangolin_result);
+    llmMessages = buildLLMMessages(contents, naturalLangSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);
   }
 
   let llmText = '';
@@ -131,6 +137,7 @@ app.post('/query', async (req: Request, res: Response) => {
     response: {
       pangolin_result,
       spliceai_result,
+      mmsplice_result,
       llm: { text: llmText }
     }
   });
@@ -151,7 +158,7 @@ app.get('/mmsplice', async (req: Request, res: Response) => {
   let mmsplice_result;
   await callMMSplice({
     hg: 38,
-    variant: 'chr8-140300616-T-G'
+    variant: 'chr8:140300616:T:G'
   }).then((out) => {
     mmsplice_result = out;
   });
