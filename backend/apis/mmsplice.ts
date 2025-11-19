@@ -77,7 +77,7 @@ const callMMSplice = async function (
     return response.data;
   } catch (error) {
     console.error('Error Calling MMSplice Microservice:', error);
-    throw error;
+    return Promise.reject(error);
   }
 };
 

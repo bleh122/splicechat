@@ -107,7 +107,9 @@ app.post('/query', async (req: Request, res: Response) => {
     if (contents[i].use_mmsplice) {
       await callMMSplice(contents[i].variant as CallOptions).then((out) => {
         mmsplice_result = out;
-      }).catch();
+      }).catch(() => {
+        mmsplice_result = undefined;
+      });
     }
 
     // build LLM messages via helper (uses history + compact tool summaries)
