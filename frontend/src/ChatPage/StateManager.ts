@@ -8,6 +8,7 @@ import type { CallOptions } from '../../../backend/apis/common';
 import type { Message } from '../types/chat';
 import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
+import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
 
 /**
  * Generates a unique identifier for messages.
@@ -47,8 +48,8 @@ class ChatContext {
     this.messages = [];
   }
 
-  processNewMessage(message: string, variantTestingInput: undefined | CallOptions): void {
-    this.messages.push(new MessageResponseTuple(message, variantTestingInput));
+  processNewMessage(message: string, variantTestingInput: undefined | CallOptions, mmSpliceEnabled: boolean): void {
+    this.messages.push(new MessageResponseTuple(message, variantTestingInput, mmSpliceEnabled));
   }
 
   processNewReponse(response: QueryResponse): void {
@@ -62,11 +63,11 @@ class ChatContext {
     return retval;
   }
 
-  createChatFromJSON(inputJSON: RequestContents[]): void {
+  createChatFromJSON(inputJSON: RequestContents[], mmSpliceEnabled: boolean): void {
     inputJSON.forEach((currJSONObj) => {
       // TS ONLY HAS SINGLE CONSTRUCTORS SO THE OTHER OPTION IS TO ADD OPTIONAL ARGS
-      const newMessage = new MessageResponseTuple('default', undefined);
-      newMessage.createFromJSON(currJSONObj);
+      const newMessage = new MessageResponseTuple('default', undefined, mmSpliceEnabled);
+      newMessage.createFromJSON(currJSONObj, mmSpliceEnabled);
       this.messages.push(newMessage);
     });
   }
@@ -117,17 +118,19 @@ class MessageResponseTuple implements RequestContents {
   variant: undefined | CallOptions;
   response: string;
   prev_results: undefined | NeuralNetworkResults;
+  use_mmsplice: boolean;
 
-  constructor(givenMessage: string, variantTestingInput: undefined | CallOptions) {
+  constructor(givenMessage: string, variantTestingInput: undefined | CallOptions, mmSpliceEnabled: boolean) {
     this.message = givenMessage;
     this.response = '';
     this.variant = variantTestingInput;
     this.prev_results = undefined;
+    this.use_mmsplice = mmSpliceEnabled;
   }
 
   setResponse(receivedResponse: QueryResponse): void {
     this.response = receivedResponse.llm.text;
-    this.prev_results = { splice_ai: receivedResponse.spliceai_result, pangolin: receivedResponse.pangolin_result };
+    this.prev_results = { splice_ai: receivedResponse.spliceai_result, pangolin: receivedResponse.pangolin_result, mmsplice: receivedResponse.mmsplice_result };
   }
 
   serialiseToJSON(): RequestContents {
@@ -135,15 +138,17 @@ class MessageResponseTuple implements RequestContents {
       message: this.message,
       variant: this.variant,
       response: this.response,
-      prev_results: this.prev_results
+      prev_results: this.prev_results,
+      use_mmsplice: this.use_mmsplice
     };
   }
 
-  createFromJSON(inputJSON: RequestContents): void {
+  createFromJSON(inputJSON: RequestContents, mmSpliceEnabled: boolean): void {
     this.message = inputJSON.message;
     this.variant = inputJSON.variant;
     this.response = inputJSON.response ?? '';
     this.prev_results = inputJSON.prev_results;
+    this.use_mmsplice = mmSpliceEnabled;
   }
 }
 
@@ -166,6 +171,7 @@ interface WrappedQueryResponse {
 interface QueryResponse {
   pangolin_result: PangolinResult;
   spliceai_result: SpliceAIResult;
+  mmsplice_result: MMSpliceResult[];
   llm: TextWrapperObject;
 }
 

@@ -50,6 +50,7 @@ interface RequestContents {
   variant: undefined | CallOptions,
   response: undefined | string,
   prev_results: undefined | NeuralNetworkResults
+  use_mmsplice: boolean;
 }
 
 /**
@@ -72,6 +73,7 @@ const client = new OpenAI({
  * Response: SpliceAI results, Pangolin results, and AI-generated analysis
  */
 app.post('/query', async (req: Request, res: Response) => {
+  console.log(req.body);
   const contents: RequestContents[] = req.body;
   const i = contents.length - 1;
 
@@ -100,9 +102,11 @@ app.post('/query', async (req: Request, res: Response) => {
     await callSpliceAi(contents[i].variant as CallOptions).then((out) => {
       spliceai_result = out;
     });
-    await callMMSplice(contents[i].variant as CallOptions).then((out) => {
-      mmsplice_result = out;
-    }).catch();
+    if (contents[i].use_mmsplice) {
+      await callMMSplice(contents[i].variant as CallOptions).then((out) => {
+        mmsplice_result = out;
+      }).catch();
+    }
 
     // build LLM messages via helper (uses history + compact tool summaries)
     llmMessages = buildLLMMessages(contents, analysisSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);

@@ -13,6 +13,7 @@ import { MessageList } from '../components/MessageList';
 import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
+import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
 
 const serverIP: string =
   import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
@@ -97,13 +98,14 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
       };
     }
 
-    chatContext.processNewMessage(text, variantTarget);
+    chatContext.processNewMessage(text, variantTarget, mmEnabled);
     if (variantTarget === undefined) {
       chatContext.processNewReponse({
         pangolin_result: chatContext.messages[-2]?.prev_results
           ?.pangolin as PangolinResult,
         spliceai_result: chatContext.messages[-2]?.prev_results
           ?.splice_ai as SpliceAIResult,
+        mmsplice_result: chatContext.messages[-2]?.prev_results?.mmsplice as MMSpliceResult[],
         llm: { text: '' }
       });
     }
@@ -121,6 +123,7 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
         return res.json();
       })
       .then((data: WrappedQueryResponse) => {
+        console.log(data.response);
         chatContext.processNewReponse(data.response);
 
         setMessages(chatContext.createDisplayMessageObjects());

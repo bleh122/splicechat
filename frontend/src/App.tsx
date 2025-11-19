@@ -11,7 +11,7 @@ function App() {
 
   const prevSessionChatHistory = window.localStorage.getItem('history');
   if (prevSessionChatHistory) {
-    stateManager.current.getChatContext().createChatFromJSON(JSON.parse(prevSessionChatHistory));
+    stateManager.current.getChatContext().createChatFromJSON(JSON.parse(prevSessionChatHistory), mmSpliceEnabled);
   }
 
   const warnProceed = () => {
