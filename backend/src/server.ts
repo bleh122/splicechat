@@ -119,6 +119,21 @@ app.post('/query', async (req: Request, res: Response) => {
     pangolin_result = contents[i - 1].prev_results?.pangolin;
     spliceai_result = contents[i - 1].prev_results?.splice_ai;
     mmsplice_result = contents[i - 1].prev_results?.mmsplice;
+
+    // if mmsplice was toggled on and there is no data, call mmsplice service on most recent variant
+    if (!mmsplice_result && contents[i].use_mmsplice) {
+      for (let x = contents.length - 2; x >= 0; x--) {
+        if (contents[x].variant) {
+          await callMMSplice(contents[x].variant as CallOptions).then((out) => {
+            mmsplice_result = out;
+          }).catch(() => {
+            mmsplice_result = undefined;
+          });
+          break;
+        }
+      }
+    }
+
     // we provide an alternate system prompt to more accurately respond to the user query
     llmMessages = buildLLMMessages(contents, naturalLangSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);
   }
