@@ -48,7 +48,8 @@ interface MMSpliceResult {
 }
 
 /**
- * Calls the MMSplice microservice to predict splice variant effects.
+ * Calls the MMSplice microservice to predict splice variant effects. The service
+ * must be running in order for this call to succeed.
  *
  * @param {CallOptions} opts - API call parameters
  * @returns {Promise<MMSpliceResult[]>} Array of MMSplice predictions per exon
@@ -76,8 +77,8 @@ const callMMSplice = async function (
     return response.data;
   } catch (error) {
     console.error('Error Calling MMSplice Microservice:', error);
-    throw error;
+    return Promise.reject(error);
   }
 };
 
-export { callMMSplice };
+export { callMMSplice, MMSpliceResult };

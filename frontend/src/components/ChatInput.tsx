@@ -11,11 +11,15 @@ import React, { useEffect, useRef, useState } from 'react';
  * @property {boolean} [disabled] - Disables input when true
  * @property {function} onSend - Callback when message is sent
  * @property {string} [placeholder] - Placeholder text (default: "Enter message")
+ * @property {() => void} mmWarn - triggers warning modal
+ * @property {boolean} mmEnabled - boolean of whether mmSplice is enabled or disabled
  */
 type Props = {
   disabled?: boolean;
   onSend: (text: string) => void;
   placeholder?: string;
+  mmWarn: () => void;
+  mmEnabled: boolean;
 };
 
 /**
@@ -32,7 +36,9 @@ type Props = {
 export const ChatInput: React.FC<Props> = ({
   disabled,
   onSend,
-  placeholder = 'Enter message'
+  placeholder = 'Enter message',
+  mmWarn,
+  mmEnabled
 }) => {
   const [value, setValue] = useState('');
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -92,6 +98,22 @@ export const ChatInput: React.FC<Props> = ({
         }}
       />
       <button
+        onClick={mmWarn}
+        title="MMSplice"
+        style={{
+          padding: '8px 12px',
+          borderRadius: 12,
+          border: 'none',
+          cursor: 'pointer',
+          background: !mmEnabled ? '#8B0000' : '#3CB371',
+          color: '#fff',
+          opacity: 1,
+          transition: 'all 0.2s ease'
+        }}
+      >
+        { !mmEnabled ? 'MMSplice Disabled' : 'MMSplice Enabled' }
+      </button>
+      <button
         onClick={trySend}
         disabled={disabled || !value.trim()}
         title="Send"
@@ -100,7 +122,7 @@ export const ChatInput: React.FC<Props> = ({
           borderRadius: 12,
           border: 'none',
           cursor: 'pointer',
-          background: '#89BCFF',
+          background: '#1E90FF',
           color: '#fff',
           opacity: disabled || !value.trim() ? 0.6 : 1,
           transition: 'all 0.2s ease'

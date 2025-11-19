@@ -13,6 +13,7 @@ import { MessageList } from '../components/MessageList';
 import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
+import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
 
 const serverIP: string =
   import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
@@ -21,9 +22,13 @@ const serverIP: string =
  * Props for ChatPage component.
  *
  * @property {StateManager} stateManager - State manager for chat history and context
+ * @property {() => void} mmWarn - triggers warning modal
+ * @property {boolean} mmEnabled - boolean of whether mmSplice is enabled or disabled
  */
 interface ChatPageProps {
   stateManager: StateManager;
+  mmWarn: () => void;
+  mmEnabled: boolean;
 }
 
 /**
@@ -47,7 +52,7 @@ function uid() {
  * @param {ChatPageProps} props - Component props with state manager
  * @returns {JSX.Element} Chat interface with sidebar navigation and message area
  */
-const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager }) => {
+const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn: mmWarn, mmEnabled: mmEnabled }) => {
   const [messages, setMessages] = useState<Message[]>(
     stateManager.getChatContext().createDisplayMessageObjects()
   );
@@ -93,13 +98,14 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager }) => {
       };
     }
 
-    chatContext.processNewMessage(text, variantTarget);
+    chatContext.processNewMessage(text, variantTarget, mmEnabled);
     if (variantTarget === undefined) {
       chatContext.processNewReponse({
         pangolin_result: chatContext.messages[-2]?.prev_results
           ?.pangolin as PangolinResult,
         spliceai_result: chatContext.messages[-2]?.prev_results
           ?.splice_ai as SpliceAIResult,
+        mmsplice_result: chatContext.messages[-2]?.prev_results?.mmsplice as MMSpliceResult[],
         llm: { text: '' }
       });
     }
@@ -117,6 +123,7 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager }) => {
         return res.json();
       })
       .then((data: WrappedQueryResponse) => {
+        console.log(data.response);
         chatContext.processNewReponse(data.response);
 
         setMessages(chatContext.createDisplayMessageObjects());
@@ -183,7 +190,7 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager }) => {
           </section>
 
           <footer className="chat-input-row">
-            <ChatInput onSend={send} disabled={busy.current} />
+            <ChatInput onSend={send} disabled={busy.current} mmWarn={mmWarn} mmEnabled={mmEnabled} />
           </footer>
         </main>
       </div>
