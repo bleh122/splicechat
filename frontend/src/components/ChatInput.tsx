@@ -35,6 +35,7 @@ export const ChatInput: React.FC<Props> = ({
   placeholder = 'Enter message'
 }) => {
   const [value, setValue] = useState('');
+  const [MMSpliceEnabled, setMMSpliceEnabled] = useState(false);
   const ref = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
@@ -49,6 +50,16 @@ export const ChatInput: React.FC<Props> = ({
     if (!text) return;
     onSend(text);
     setValue('');
+  };
+
+  const toggleMMSpliceWarn = () => {
+    if (MMSpliceEnabled) {
+      // simply disable mmsplice
+      setMMSpliceEnabled(false);
+    } else {
+      // show warning
+      setMMSpliceEnabled(true);
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -91,6 +102,23 @@ export const ChatInput: React.FC<Props> = ({
           color: '#1f2440'
         }}
       />
+      <button
+        onClick={toggleMMSpliceWarn}
+        disabled={disabled || !value.trim()}
+        title="MMSplice"
+        style={{
+          padding: '8px 12px',
+          borderRadius: 12,
+          border: 'none',
+          cursor: 'pointer',
+          background: !MMSpliceEnabled ? '#8B0000' : '#3CB371',
+          color: '#fff',
+          opacity: disabled || !value.trim() ? 0.6 : 1,
+          transition: 'all 0.2s ease'
+        }}
+      >
+        { !MMSpliceEnabled ? 'MMSplice Disabled' : 'MMSplice Enabled' }
+      </button>
       <button
         onClick={trySend}
         disabled={disabled || !value.trim()}
