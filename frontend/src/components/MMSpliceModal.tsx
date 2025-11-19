@@ -11,7 +11,7 @@ export const MMSpliceModal: React.FC<Props> = ({ displayWarn, setDisplayWarn, wa
         border: '1px solid rgba(0,0,0,.12)',
         borderRadius: 16,
         padding: 25,
-        background: 'rgba(255,255,255,.75)',
+        background: 'rgba(255,255,255,1)',
         position: 'fixed',
         zIndex: 10,
         top: '50%',
@@ -22,10 +22,12 @@ export const MMSpliceModal: React.FC<Props> = ({ displayWarn, setDisplayWarn, wa
         gap: 8
       }}>
         <div className="empty-title">Warning! Enabling Experimental Feature.</div>
-        <div className="empty-sub">MMSplice is a powerful neural network which consumes a large amount of system resources.
+        <div className="empty-sub">MMSplice is a powerful neural network which consumes a large amount of system resources.<br />
+          <br/>
           If you wish to use MMSplice, we recommend a minimum of 16GB of dedicated system memory. Use of MMSplice can result in
-          much higher load times (up to 100 seconds), and deep intronic variants are NOT supported. Please ensure the MMSplice
-          service has been installed and is running as per the instructions in the installation manual.
+          much higher load times (up to 100 seconds), and deep intronic variants are NOT supported.<br />
+          <br/>
+          Please ensure the MMSplice service has been installed and is running as per the instructions in the installation manual.
         </div>
         <div style={{
           display: 'flex',

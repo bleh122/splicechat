@@ -122,7 +122,7 @@ export const ChatInput: React.FC<Props> = ({
           borderRadius: 12,
           border: 'none',
           cursor: 'pointer',
-          background: '#89BCFF',
+          background: '#1E90FF',
           color: '#fff',
           opacity: disabled || !value.trim() ? 0.6 : 1,
           transition: 'all 0.2s ease'
