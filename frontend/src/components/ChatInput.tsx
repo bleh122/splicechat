@@ -99,7 +99,6 @@ export const ChatInput: React.FC<Props> = ({
       />
       <button
         onClick={mmWarn}
-        disabled={disabled || !value.trim()}
         title="MMSplice"
         style={{
           padding: '8px 12px',
@@ -108,7 +107,7 @@ export const ChatInput: React.FC<Props> = ({
           cursor: 'pointer',
           background: !mmEnabled ? '#8B0000' : '#3CB371',
           color: '#fff',
-          opacity: disabled || !value.trim() ? 0.6 : 1,
+          opacity: 1,
           transition: 'all 0.2s ease'
         }}
       >
