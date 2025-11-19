@@ -102,6 +102,8 @@ app.post('/query', async (req: Request, res: Response) => {
     await callSpliceAi(contents[i].variant as CallOptions).then((out) => {
       spliceai_result = out;
     });
+
+    // need to fix, won't call mmsplice if this is not the first call
     if (contents[i].use_mmsplice) {
       await callMMSplice(contents[i].variant as CallOptions).then((out) => {
         mmsplice_result = out;
