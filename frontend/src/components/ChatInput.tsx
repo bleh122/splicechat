@@ -11,11 +11,15 @@ import React, { useEffect, useRef, useState } from 'react';
  * @property {boolean} [disabled] - Disables input when true
  * @property {function} onSend - Callback when message is sent
  * @property {string} [placeholder] - Placeholder text (default: "Enter message")
+ * @property {() => void} mmWarn - triggers warning modal
+ * @property {boolean} mmEnabled - boolean of whether mmSplice is enabled or disabled
  */
 type Props = {
   disabled?: boolean;
   onSend: (text: string) => void;
   placeholder?: string;
+  mmWarn: () => void;
+  mmEnabled: boolean;
 };
 
 /**
@@ -32,10 +36,11 @@ type Props = {
 export const ChatInput: React.FC<Props> = ({
   disabled,
   onSend,
-  placeholder = 'Enter message'
+  placeholder = 'Enter message',
+  mmWarn,
+  mmEnabled
 }) => {
   const [value, setValue] = useState('');
-  const [MMSpliceEnabled, setMMSpliceEnabled] = useState(false);
   const ref = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
@@ -50,16 +55,6 @@ export const ChatInput: React.FC<Props> = ({
     if (!text) return;
     onSend(text);
     setValue('');
-  };
-
-  const toggleMMSpliceWarn = () => {
-    if (MMSpliceEnabled) {
-      // simply disable mmsplice
-      setMMSpliceEnabled(false);
-    } else {
-      // show warning
-      setMMSpliceEnabled(true);
-    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -103,7 +98,7 @@ export const ChatInput: React.FC<Props> = ({
         }}
       />
       <button
-        onClick={toggleMMSpliceWarn}
+        onClick={mmWarn}
         disabled={disabled || !value.trim()}
         title="MMSplice"
         style={{
@@ -111,13 +106,13 @@ export const ChatInput: React.FC<Props> = ({
           borderRadius: 12,
           border: 'none',
           cursor: 'pointer',
-          background: !MMSpliceEnabled ? '#8B0000' : '#3CB371',
+          background: !mmEnabled ? '#8B0000' : '#3CB371',
           color: '#fff',
           opacity: disabled || !value.trim() ? 0.6 : 1,
           transition: 'all 0.2s ease'
         }}
       >
-        { !MMSpliceEnabled ? 'MMSplice Disabled' : 'MMSplice Enabled' }
+        { !mmEnabled ? 'MMSplice Disabled' : 'MMSplice Enabled' }
       </button>
       <button
         onClick={trySend}
