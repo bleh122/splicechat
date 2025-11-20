@@ -14,6 +14,7 @@ import type { PangolinResult } from '../../../backend/apis/pangolin';
 import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
 import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
+import { HelpModal } from '../components/HelpModal';
 
 const serverIP: string =
   import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
@@ -58,6 +59,8 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
   const [messages, setMessages] = useState<Message[]>(
     stateManager.getChatContext().createDisplayMessageObjects()
   );
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [helpModalOpen, setHelpModalOpen] = useState(false);
   const busy = useRef(false);
 
   const send = async (text: string) => {
@@ -139,26 +142,45 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
   return (
     <div className="chat-page">
       <div className="chat-shell">
-        <aside className="chat-nav">
-          <div>
-            <div className="brand">
-              <div className="brand-mark">🧬</div>
-              <div className="brand-name">SpliceChat</div>
+        <aside className={`chat-nav ${!sidebarOpen ? 'minimized' : ''}`}>
+          <div className="brand">
+            <div className="brand-mark"></div>
+            <div className="brand-name">
+              <span>Splice</span>
+              <span style={{ color: '#10a37f' }}>Chat</span>
             </div>
+          </div>
 
+          <div className="sidebar-header">
+            <button
+              className="new-chat-btn"
+              type="button"
+              onClick={() => {
+                stateManager.getChatContext().messages = [];
+                setMessages([]);
+                window.localStorage.removeItem('history');
+                busy.current = false;
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              New Analysis
+            </button>
+          </div>
+
+          <div className="sidebar-content">
             <nav className="nav-group">
-              <div className="nav-title">Navigation</div>
+              <div className="nav-title">Workspace</div>
               <button className="nav-item active" type="button">
-                💬 Chat
+                Chat
               </button>
               <button className="nav-item" type="button">
-                📜 History
+                Analysis History
               </button>
               <button className="nav-item" type="button">
-                🧫 Datasets
-              </button>
-              <button className="nav-item" type="button">
-                📈 Analytics
+                Batch Processing
               </button>
             </nav>
 
@@ -180,20 +202,91 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
               >
                 Biomni Portal
               </a>
+              <button className="nav-item" type="button">
+                Documentation
+              </button>
             </nav>
           </div>
+
+          <div className="sidebar-footer">
+            <div style={{
+              fontSize: 11,
+              color: '#8e8ea0',
+              padding: '8px 12px',
+              marginBottom: 12,
+              background: 'rgba(255,255,255,0.03)',
+              borderRadius: 6,
+              lineHeight: 1.4,
+              borderLeft: '2px solid rgba(16, 163, 127, 0.3)'
+            }}>
+              <strong style={{ color: '#10a37f', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Note:</strong> Only "New Analysis" is functional. Other sidebar features are coming soon.
+            </div>
+            <div className="user-info">
+              <div className="user-avatar">RS</div>
+              <div className="user-details">
+                <div className="user-name">Researcher</div>
+                <div className="user-email">user@lab.edu</div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            className="sidebar-toggle"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            title={sidebarOpen ? "Minimize sidebar" : "Expand sidebar"}
+            style={{
+              left: sidebarOpen ? '244px' : '44px'
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              {sidebarOpen ? (
+                <path d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+              ) : (
+                <path d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+              )}
+            </svg>
+          </button>
         </aside>
 
-        <main className="chat-main">
-          <section className="chat-window" role="log" aria-live="polite">
-            <MessageList messages={messages} className="chat-scroll" />
-          </section>
+        <div style={{flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0}}>
+          <main className="chat-main">
+            <section className="chat-window" role="log" aria-live="polite">
+              <MessageList messages={messages} className="chat-scroll" />
+            </section>
 
-          <footer className="chat-input-row">
-            <ChatInput onSend={send} disabled={busy.current} mmWarn={mmWarn} mmEnabled={mmEnabled} />
-          </footer>
-        </main>
+            <footer className="chat-input-row">
+              <div className="chat-input-wrapper">
+                <ChatInput onSend={send} disabled={busy.current} mmWarn={mmWarn} mmEnabled={mmEnabled} />
+              </div>
+            </footer>
+
+            {/* Help button in bottom right corner */}
+            <button
+              className="help-button"
+              onClick={() => setHelpModalOpen(true)}
+              title="Help & Information"
+            >
+              <div style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                border: '2px solid white',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <circle cx="12" cy="17" r="0.5" fill="currentColor"></circle>
+                </svg>
+              </div>
+            </button>
+          </main>
+        </div>
       </div>
+
+      {/* Help Modal */}
+      <HelpModal isOpen={helpModalOpen} onClose={() => setHelpModalOpen(false)} />
     </div>
   );
 };
