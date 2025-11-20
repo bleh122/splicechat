@@ -233,7 +233,7 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
           <button
             className="sidebar-toggle"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            title={sidebarOpen ? "Minimize sidebar" : "Expand sidebar"}
+            title={sidebarOpen ? 'Minimize sidebar' : 'Expand sidebar'}
             style={{
               left: sidebarOpen ? '244px' : '44px'
             }}

@@ -44,10 +44,12 @@ export const MessageList: React.FC<Props> = ({ messages, className }) => {
           paddingBottom: hasMessages ? 12 : '4vh'
         }}
       >
-        <div className="empty-icon">🧬</div>
-        <div className="empty-title">Start a chat</div>
+        <div className="empty-welcome" style={{ marginBottom: '12px' }}>
+          Welcome, <span style={{ color: '#10a37f' }}>Researcher</span>
+        </div>
+        <div className="empty-subtitle" style={{ marginBottom: '16px' }}>Start a chat</div>
         <div className="empty-sub">
-          Enter a variant (e.g., <code>chr1:123456:A:G</code>).
+          Enter a variant to begin analysis (e.g., <code>chr1:123456:A:G</code>).
         </div>
       </div>
 
