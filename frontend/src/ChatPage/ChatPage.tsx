@@ -24,11 +24,13 @@ const serverIP: string =
  * @property {StateManager} stateManager - State manager for chat history and context
  * @property {() => void} mmWarn - triggers warning modal
  * @property {boolean} mmEnabled - boolean of whether mmSplice is enabled or disabled
+ * @property {function} setDisplayNLWarning - Updates NL query warning modal visibility state
  */
 interface ChatPageProps {
   stateManager: StateManager;
   mmWarn: () => void;
   mmEnabled: boolean;
+  setDisplayNLWarning: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 /**
@@ -52,7 +54,7 @@ function uid() {
  * @param {ChatPageProps} props - Component props with state manager
  * @returns {JSX.Element} Chat interface with sidebar navigation and message area
  */
-const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn: mmWarn, mmEnabled: mmEnabled }) => {
+const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn: mmWarn, mmEnabled: mmEnabled, setDisplayNLWarning: setDisplayNLWarning }) => {
   const [messages, setMessages] = useState<Message[]>(
     stateManager.getChatContext().createDisplayMessageObjects()
   );
@@ -69,9 +71,7 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
     };
 
     if (!isValidVariant(text) && messages.length == 0) {
-      alert(
-        'Please input a genetic splice variant prior to asking natural language queries'
-      );
+      setDisplayNLWarning(true);
       return;
     }
 

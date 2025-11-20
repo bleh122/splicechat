@@ -3,11 +3,13 @@ import ChatPage from './ChatPage/ChatPage';
 import { StateManager } from './ChatPage/StateManager';
 import { useRef, useState } from 'react';
 import { MMSpliceModal } from './components/MMSpliceModal';
+import { NLQueryWarningModal } from './components/NLQueryWarningModal';
 
 function App() {
   const stateManager = useRef(new StateManager());
   const [displayWarn, setDisplayWarn] = useState(false);
   const [mmSpliceEnabled, setMMSpliceEnabled] = useState(false);
+  const [displayNLWarning, setDisplayNLWarning] = useState(false);
 
   const prevSessionChatHistory = window.localStorage.getItem('history');
   if (prevSessionChatHistory) {
@@ -29,7 +31,12 @@ function App() {
 
   return (
     <>
-      <ChatPage stateManager={stateManager.current} mmWarn={warnProceed} mmEnabled={mmSpliceEnabled} />
+      <ChatPage
+        stateManager={stateManager.current}
+        mmWarn={warnProceed}
+        mmEnabled={mmSpliceEnabled}
+        setDisplayNLWarning={setDisplayNLWarning}
+      />
       {displayWarn && <div style={{
         background: 'rgba(255,255,255,.75)',
         position: 'fixed',
@@ -39,6 +46,7 @@ function App() {
       }}>
       </div>}
       <MMSpliceModal displayWarn={displayWarn} setDisplayWarn={setDisplayWarn} warnProceed={warnProceed} />
+      <NLQueryWarningModal displayWarning={displayNLWarning} setDisplayWarning={setDisplayNLWarning} />
     </>
   );
 }
