@@ -67,14 +67,26 @@ export const ChatInput: React.FC<Props> = ({
   return (
     <div
       style={{
-        border: '1px solid rgba(0,0,0,.12)',
-        borderRadius: 16,
-        padding: 8,
-        background: 'rgba(255,255,255,.75)',
+        border: '1px solid rgba(16, 163, 127, 0.2)',
+        borderRadius: 12,
+        padding: 14,
+        background: '#fff',
         display: 'flex',
-        gap: 8,
-        alignItems: 'flex-end'
+        gap: 10,
+        alignItems: 'center',
+        boxShadow: '0 8px 24px rgba(16, 163, 127, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06)',
+        transition: 'all 0.2s ease',
+        cursor: 'text'
       }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.boxShadow = '0 12px 32px rgba(16, 163, 127, 0.12), 0 6px 16px rgba(0, 0, 0, 0.08)';
+        e.currentTarget.style.borderColor = 'rgba(16, 163, 127, 0.3)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.boxShadow = '0 8px 24px rgba(16, 163, 127, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06)';
+        e.currentTarget.style.borderColor = 'rgba(16, 163, 127, 0.2)';
+      }}
+      onClick={() => ref.current?.focus()}
     >
       <textarea
         className="chat-textarea"
@@ -94,41 +106,83 @@ export const ChatInput: React.FC<Props> = ({
           fontSize: 14,
           lineHeight: '20px',
           fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-          color: '#1f2440'
+          color: '#1f2440',
+          padding: 0
         }}
       />
       <button
         onClick={mmWarn}
         title="MMSplice"
         style={{
-          padding: '8px 12px',
-          borderRadius: 12,
-          border: 'none',
+          padding: '10px 20px',
+          borderRadius: 6,
+          border: '1px solid',
+          borderColor: !mmEnabled ? '#d1d5db' : '#10a37f',
           cursor: 'pointer',
-          background: !mmEnabled ? '#8B0000' : '#3CB371',
-          color: '#fff',
-          opacity: 1,
-          transition: 'all 0.2s ease'
+          background: !mmEnabled ? '#fff' : '#10a37f',
+          color: !mmEnabled ? '#6b7280' : '#fff',
+          fontSize: '14px',
+          fontWeight: 500,
+          transition: 'all 0.2s ease',
+          boxShadow: !mmEnabled ? 'none' : '0 1px 3px rgba(16, 163, 127, 0.3)'
+        }}
+        onMouseEnter={(e) => {
+          if (!mmEnabled) {
+            e.currentTarget.style.background = '#f9fafb';
+            e.currentTarget.style.borderColor = '#9ca3af';
+          } else {
+            e.currentTarget.style.background = '#0e8c6f';
+            e.currentTarget.style.boxShadow = '0 2px 4px rgba(16, 163, 127, 0.4)';
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!mmEnabled) {
+            e.currentTarget.style.background = '#fff';
+            e.currentTarget.style.borderColor = '#d1d5db';
+          } else {
+            e.currentTarget.style.background = '#10a37f';
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(16, 163, 127, 0.3)';
+          }
         }}
       >
-        { !mmEnabled ? 'MMSplice Disabled' : 'MMSplice Enabled' }
+        { !mmEnabled ? 'MMSplice Off' : 'MMSplice On' }
       </button>
       <button
         onClick={trySend}
         disabled={disabled || !value.trim()}
         title="Send"
         style={{
-          padding: '8px 12px',
-          borderRadius: 12,
+          padding: '10px',
+          borderRadius: 6,
           border: 'none',
-          cursor: 'pointer',
-          background: '#1E90FF',
+          cursor: disabled || !value.trim() ? 'not-allowed' : 'pointer',
+          background: disabled || !value.trim() ? '#6b9082' : '#10a37f',
           color: '#fff',
-          opacity: disabled || !value.trim() ? 0.6 : 1,
-          transition: 'all 0.2s ease'
+          fontSize: '14px',
+          fontWeight: 500,
+          transition: 'all 0.2s ease',
+          boxShadow: disabled || !value.trim() ? 'none' : '0 1px 3px rgba(16, 163, 127, 0.3)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+        onMouseEnter={(e) => {
+          if (!disabled && value.trim()) {
+            e.currentTarget.style.background = '#0e8c6f';
+            e.currentTarget.style.boxShadow = '0 2px 4px rgba(16, 163, 127, 0.4)';
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!disabled && value.trim()) {
+            e.currentTarget.style.background = '#10a37f';
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(16, 163, 127, 0.3)';
+          }
         }}
       >
-        Send
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
       </button>
     </div>
   );
