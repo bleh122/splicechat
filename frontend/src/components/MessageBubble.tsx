@@ -41,20 +41,23 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
   const bubble: React.CSSProperties = {
     maxWidth: '80%',
     borderRadius: 16,
-    padding: '10px 14px',
+    padding: '12px 16px',
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
     backdropFilter: 'blur(10px)',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
+    border: msg.role === 'user' ? '1px solid rgba(16, 163, 127, 0.2)' : '1px solid rgba(0,0,0,0.06)',
+    boxShadow: msg.role === 'user'
+      ? '0 2px 8px rgba(16, 163, 127, 0.12), 0 1px 3px rgba(16, 163, 127, 0.08)'
+      : '0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.03)',
     fontSize: 14,
     lineHeight: '20px',
     fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
     color: '#1f2440',
     background:
       msg.role === 'user'
-        ? 'linear-gradient(135deg, rgba(137,188,255,0.25), rgba(137,188,255,0.15))'
-        : 'linear-gradient(135deg, rgba(245,247,250,0.9), rgba(255,255,255,0.95))'
+        ? 'linear-gradient(135deg, rgba(16, 163, 127, 0.12), rgba(16, 163, 127, 0.06))'
+        : 'linear-gradient(135deg, #ffffff, #fafbfc)',
+    transition: 'all 0.2s ease'
   };
 
   const meta: React.CSSProperties = {
