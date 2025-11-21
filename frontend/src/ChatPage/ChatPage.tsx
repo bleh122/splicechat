@@ -176,12 +176,6 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
               <button className="nav-item active" type="button">
                 Chat
               </button>
-              <button className="nav-item" type="button">
-                Analysis History
-              </button>
-              <button className="nav-item" type="button">
-                Batch Processing
-              </button>
             </nav>
 
             <nav className="nav-group">
@@ -202,25 +196,10 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
               >
                 Biomni Portal
               </a>
-              <button className="nav-item" type="button">
-                Documentation
-              </button>
             </nav>
           </div>
 
           <div className="sidebar-footer">
-            <div style={{
-              fontSize: 11,
-              color: '#8e8ea0',
-              padding: '8px 12px',
-              marginBottom: 12,
-              background: 'rgba(255,255,255,0.03)',
-              borderRadius: 6,
-              lineHeight: 1.4,
-              borderLeft: '2px solid rgba(16, 163, 127, 0.3)'
-            }}>
-              <strong style={{ color: '#10a37f', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Note:</strong> Only "New Analysis" is functional. Other sidebar features are coming soon.
-            </div>
             <div className="user-info">
               <div className="user-avatar">RS</div>
               <div className="user-details">
