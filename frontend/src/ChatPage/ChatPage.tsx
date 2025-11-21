@@ -15,6 +15,7 @@ import type { SpliceAIResult } from '../../../backend/apis/spliceai';
 import { isValidVariant } from '../../../backend/src/queryValidator';
 import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
 import { HelpModal } from '../components/HelpModal';
+import { NewAnalysisModal } from '../components/NewAnalysisModal';
 
 const serverIP: string =
   import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
@@ -61,7 +62,16 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
   );
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
+  const [newAnalysisModalOpen, setNewAnalysisModalOpen] = useState(false);
   const busy = useRef(false);
+
+  const handleNewAnalysis = () => {
+    stateManager.getChatContext().messages = [];
+    setMessages([]);
+    window.localStorage.removeItem('history');
+    busy.current = false;
+    setNewAnalysisModalOpen(false);
+  };
 
   const send = async (text: string) => {
     text = text.trim();
@@ -155,18 +165,9 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
             <button
               className="new-chat-btn"
               type="button"
-              onClick={() => {
-                stateManager.getChatContext().messages = [];
-                setMessages([]);
-                window.localStorage.removeItem('history');
-                busy.current = false;
-              }}
+              onClick={() => setNewAnalysisModalOpen(true)}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              New Analysis
+              Reset
             </button>
           </div>
 
@@ -200,13 +201,6 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
           </div>
 
           <div className="sidebar-footer">
-            <div className="user-info">
-              <div className="user-avatar">RS</div>
-              <div className="user-details">
-                <div className="user-name">Researcher</div>
-                <div className="user-email">user@lab.edu</div>
-              </div>
-            </div>
           </div>
 
           <button
@@ -266,6 +260,13 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
 
       {/* Help Modal */}
       <HelpModal isOpen={helpModalOpen} onClose={() => setHelpModalOpen(false)} />
+
+      {/* New Analysis Confirmation Modal */}
+      <NewAnalysisModal
+        isOpen={newAnalysisModalOpen}
+        onClose={() => setNewAnalysisModalOpen(false)}
+        onConfirm={handleNewAnalysis}
+      />
     </div>
   );
 };

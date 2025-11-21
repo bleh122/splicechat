@@ -45,7 +45,7 @@ export const MessageList: React.FC<Props> = ({ messages, className }) => {
         }}
       >
         <div className="empty-welcome" style={{ marginBottom: '12px' }}>
-          Welcome, <span style={{ color: '#10a37f' }}>Researcher</span>
+          Welcome, <span style={{ color: '#10a37f' }}>User</span>
         </div>
         <div className="empty-subtitle" style={{ marginBottom: '16px' }}>Start a chat</div>
         <div className="empty-sub">

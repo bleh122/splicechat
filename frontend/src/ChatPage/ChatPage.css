@@ -359,6 +359,9 @@
   min-height: 0;
   padding: 24px;
   background: #fff;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .chat-scroll::-webkit-scrollbar {
