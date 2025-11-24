@@ -45,10 +45,10 @@ export const NLQueryWarningModal: React.FC<Props> = ({ displayWarning, setDispla
 
       {/* Modal content */}
       <div style={{
-        border: '1px solid rgba(0,0,0,.12)',
-        borderRadius: 16,
-        padding: 25,
-        background: 'rgba(255,255,255,1)',
+        border: '1px solid rgba(0,0,0,.08)',
+        borderRadius: 12,
+        padding: 24,
+        background: '#fff',
         position: 'fixed',
         zIndex: 10,
         top: '50%',
@@ -58,17 +58,15 @@ export const NLQueryWarningModal: React.FC<Props> = ({ displayWarning, setDispla
         flexDirection: 'column',
         gap: 12,
         maxWidth: '500px',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
+        boxShadow: '0 8px 32px rgba(0,0,0,0.12)'
       }}>
         <div style={{
-          fontSize: '20px',
+          fontSize: '18px',
           fontWeight: 600,
-          color: '#1f2440',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8
+          color: '#0f1724',
+          marginBottom: '4px'
         }}>
-          ⚠️ Variant Required
+          Variant Required
         </div>
 
         <div style={{
@@ -104,17 +102,24 @@ export const NLQueryWarningModal: React.FC<Props> = ({ displayWarning, setDispla
             title="Understood"
             style={{
               padding: '10px 20px',
-              borderRadius: 12,
+              borderRadius: 8,
               border: 'none',
               cursor: 'pointer',
-              background: '#1E90FF',
+              background: '#10a37f',
               color: '#fff',
               fontSize: '14px',
               fontWeight: 500,
-              transition: 'all 0.2s ease'
+              transition: 'all 0.2s ease',
+              boxShadow: '0 1px 3px rgba(16, 163, 127, 0.3)'
             }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#0e8c6f';
+              e.currentTarget.style.boxShadow = '0 2px 4px rgba(16, 163, 127, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = '#10a37f';
+              e.currentTarget.style.boxShadow = '0 1px 3px rgba(16, 163, 127, 0.3)';
+            }}
           >
             Understood
           </button>
