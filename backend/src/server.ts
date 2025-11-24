@@ -95,22 +95,27 @@ app.post('/query', async (req: Request, res: Response) => {
   let mmsplice_result: MMSpliceResult[] | undefined = undefined;
   let llmMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
   if (contents[i].variant) {
-    // call pangolin, spliceai and mmsplice to obtain results
-    await callPangolin(contents[i].variant as CallOptions).then((out) => {
-      pangolin_result = out;
-    });
-    await callSpliceAi(contents[i].variant as CallOptions).then((out) => {
-      spliceai_result = out;
-    });
-
-    // need to fix, won't call mmsplice if this is not the first call
+    const pangolinPromise = callPangolin(contents[i].variant as CallOptions);
+    const spliceAiPromise = callSpliceAi(contents[i].variant as CallOptions);
+    let mmSplicePromise: Promise<MMSpliceResult[]>;
     if (contents[i].use_mmsplice) {
-      await callMMSplice(contents[i].variant as CallOptions).then((out) => {
-        mmsplice_result = out;
-      }).catch(() => {
-        mmsplice_result = undefined;
-      });
+      mmSplicePromise = callMMSplice(contents[i].variant as CallOptions);
+    } else {
+      mmSplicePromise = Promise.reject();
     }
+
+    const promises = [pangolinPromise, spliceAiPromise, mmSplicePromise];
+    await Promise.allSettled(promises).then((results) => {
+      if (results[0].status === 'fulfilled') {
+        pangolin_result = results[0].value as PangolinResult;
+      }
+      if (results[1].status === 'fulfilled') {
+        spliceai_result = results[1].value as SpliceAIResult;
+      }
+      if(results[2].status === 'fulfilled') {
+        mmsplice_result = results[2].value as MMSpliceResult[];
+      }
+    });
 
     // build LLM messages via helper (uses history + compact tool summaries)
     llmMessages = buildLLMMessages(contents, analysisSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);
