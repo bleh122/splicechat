@@ -166,33 +166,6 @@ app.post('/query', async (req: Request, res: Response) => {
   });
 });
 
-/**
- * GET /mmsplice - Test endpoint for MMSplice predictions.
- *
- * Currently returns hardcoded variant results for testing.
- * Will be updated to accept user input in future sprints.
- *
- * Response: MMSplice prediction results
- */
-app.get('/mmsplice', async (req: Request, res: Response) => {
-  // currently gets a generic mmsplice result from the mmsplice service.
-  // will be changed to consider user input in sprint 3.
-
-  let mmsplice_result;
-  await callMMSplice({
-    hg: 38,
-    variant: 'chr8:140300616:T:G'
-  }).then((out) => {
-    mmsplice_result = out;
-  });
-
-  return res.json({
-    response: {
-      mmsplice_result
-    }
-  });
-});
-
 app.use((req: Request, res: Response) => {
   const error = `
     404 NOT FOUND
