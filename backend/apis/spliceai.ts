@@ -137,7 +137,7 @@ const callSpliceAi = async function (opts: CallOptions): Promise<SpliceAIResult>
     return response.data;
   } catch (error) {
     console.error('Error calling SpliceAI API:', error);
-    throw error;
+    return Promise.reject(error);
   }
 };
 

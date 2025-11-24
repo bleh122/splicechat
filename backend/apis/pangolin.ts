@@ -119,7 +119,7 @@ const callPangolin = async function (opts: CallOptions): Promise<PangolinResult>
     return response.data;
   } catch (error) {
     console.error('Error calling Pangolin API:', error);
-    throw error;
+    return Promise.reject(error);
   }
 };
 
