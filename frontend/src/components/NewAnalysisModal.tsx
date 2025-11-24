@@ -33,59 +33,70 @@ export const NewAnalysisModal: React.FC<Props> = ({ isOpen, onClose, onConfirm }
   return (
     <>
       {/* Backdrop overlay */}
-      <div style={{
-        background: 'rgba(0, 0, 0, 0.5)',
-        position: 'fixed',
-        zIndex: 999,
-        width: '100%',
-        height: '100%',
-        top: 0,
-        left: 0
-      }} onClick={onClose}>
-      </div>
+      <div
+        style={{
+          background: 'rgba(0, 0, 0, 0.5)',
+          position: 'fixed',
+          zIndex: 999,
+          width: '100%',
+          height: '100%',
+          top: 0,
+          left: 0
+        }}
+        onClick={onClose}
+      ></div>
 
       {/* Modal content */}
-      <div style={{
-        border: '1px solid rgba(0,0,0,.08)',
-        borderRadius: 12,
-        padding: 24,
-        background: '#fff',
-        position: 'fixed',
-        zIndex: 1000,
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
-        maxWidth: '450px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.12)'
-      }}>
-        <div style={{
-          fontSize: '18px',
-          fontWeight: 600,
-          color: '#0f1724',
-          marginBottom: '4px'
-        }}>
+      <div
+        style={{
+          border: '1px solid rgba(0,0,0,.08)',
+          borderRadius: 12,
+          padding: 24,
+          background: '#fff',
+          position: 'fixed',
+          zIndex: 1000,
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+          maxWidth: '450px',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.12)'
+        }}
+      >
+        <div
+          style={{
+            fontSize: '18px',
+            fontWeight: 600,
+            color: '#0f1724',
+            marginBottom: '4px'
+          }}
+        >
           Reset Chat?
         </div>
 
-        <div style={{
-          fontSize: '14px',
-          lineHeight: '1.6',
-          color: '#5a5f7d'
-        }}>
+        <div
+          style={{
+            fontSize: '14px',
+            lineHeight: '1.6',
+            color: '#5a5f7d'
+          }}
+        >
           Resetting will clear your current chat history. This action cannot be undone.
-          <br /><br />
+          <br />
+          <br />
           Are you sure you want to continue?
         </div>
 
-        <div style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          gap: 10,
-          marginTop: 8
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: 10,
+            marginTop: 8
+          }}
+        >
           <button
             onClick={onClose}
             title="Cancel"

@@ -13,25 +13,32 @@ import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
 /**
  * Generates a unique identifier for messages.
  *
- * @returns {string} Random alphanumeric ID
+ * @returns {string} Random alphanumeric string (base-36 encoded)
  */
-function uid() {
+const uid = function (): string {
   return Math.random().toString(36).slice(2);
-}
+};
 
 /**
  * Manages chat sessions and conversation context.
- * Currently supports single chat, designed for future multi-chat support.
+ *
+ * Currently supports a single chat context, with architecture designed
+ * for future multi-chat support where users can have multiple conversations
+ * in a single session.
  */
 class StateManager {
-  // leaving it with this pointless abstraction for the future case
-  // where we let a user have multiple different chats in a single session
+  // Abstraction layer for future multi-chat functionality
   private currChatContext: ChatContext;
 
   constructor() {
     this.currChatContext = new ChatContext();
   }
 
+  /**
+   * Gets the current active chat context.
+   *
+   * @returns {ChatContext} The active chat context
+   */
   getChatContext(): ChatContext {
     return this.currChatContext;
   }
@@ -39,7 +46,9 @@ class StateManager {
 
 /**
  * Stores and manages chat message history with variant analysis results.
- * Handles serialization/deserialization and conversion to UI message format.
+ *
+ * Handles message storage, response processing, serialization/deserialization,
+ * and conversion to UI-ready message format.
  */
 class ChatContext {
   messages: MessageResponseTuple[];
@@ -48,14 +57,31 @@ class ChatContext {
     this.messages = [];
   }
 
+  /**
+   * Adds a new user message to the chat history.
+   *
+   * @param {string} message - User input text
+   * @param {CallOptions | undefined} variantTestingInput - Parsed variant parameters if applicable
+   * @param {boolean} mmSpliceEnabled - Whether MMSplice predictions are enabled
+   */
   processNewMessage(message: string, variantTestingInput: undefined | CallOptions, mmSpliceEnabled: boolean): void {
     this.messages.push(new MessageResponseTuple(message, variantTestingInput, mmSpliceEnabled));
   }
 
+  /**
+   * Updates the most recent message with the server response.
+   *
+   * @param {QueryResponse} response - Server response containing predictions and AI analysis
+   */
   processNewReponse(response: QueryResponse): void {
     this.messages.at(-1)?.setResponse(response);
   }
 
+  /**
+   * Serializes chat history to JSON format for API requests.
+   *
+   * @returns {RequestContents[]} Array of message objects ready for backend
+   */
   serialiseChatToJSON(): RequestContents[] {
     const retval: RequestContents[] =
       this.messages.map((curr: MessageResponseTuple) => curr.serialiseToJSON());
@@ -63,15 +89,29 @@ class ChatContext {
     return retval;
   }
 
+  /**
+   * Recreates chat history from stored JSON data.
+   *
+   * @param {RequestContents[]} inputJSON - Serialized chat history from localStorage
+   * @param {boolean} mmSpliceEnabled - Whether MMSplice predictions are enabled
+   */
   createChatFromJSON(inputJSON: RequestContents[], mmSpliceEnabled: boolean): void {
     inputJSON.forEach((currJSONObj) => {
-      // TS ONLY HAS SINGLE CONSTRUCTORS SO THE OTHER OPTION IS TO ADD OPTIONAL ARGS
+      // TypeScript only supports single constructors, so using default values
       const newMessage = new MessageResponseTuple('default', undefined, mmSpliceEnabled);
       newMessage.createFromJSON(currJSONObj, mmSpliceEnabled);
       this.messages.push(newMessage);
     });
   }
 
+  /**
+   * Converts chat history to UI message objects for rendering.
+   *
+   * Splits each message-response pair into separate user and assistant messages.
+   * Extracts details section from response for expandable UI elements.
+   *
+   * @returns {Message[]} Array of messages ready for UI display
+   */
   createDisplayMessageObjects(): Message[] {
     const retval: Message[] = [];
 
@@ -88,8 +128,8 @@ class ChatContext {
       let responseDetails = JSON.stringify(curr.prev_results?.pangolin) + '\n\n' + JSON.stringify(curr.prev_results?.splice_ai);
       const responseSplit = curr.response.split('**Details:**', 2);
 
+      // Split response into main content and details section if present
       if (responseSplit[0] !== undefined && responseSplit[1] !== undefined) {
-        // have to check in this way for tslint to be happy, instead of responseSplit.length == 2...
         responseContent = responseSplit[0];
         responseDetails = '**Details:**' + responseSplit[1];
       }
@@ -111,7 +151,10 @@ class ChatContext {
 
 /**
  * Pairs a user message with variant query data and AI response.
- * Implements RequestContents for server communication.
+ *
+ * Represents a complete message-response cycle, storing the user's input,
+ * variant parameters, prediction results, and AI-generated response.
+ * Implements RequestContents interface for server communication.
  */
 class MessageResponseTuple implements RequestContents {
   message: string;
@@ -120,6 +163,13 @@ class MessageResponseTuple implements RequestContents {
   prev_results: undefined | NeuralNetworkResults;
   use_mmsplice: boolean;
 
+  /**
+   * Creates a new message-response tuple.
+   *
+   * @param {string} givenMessage - User input text
+   * @param {CallOptions | undefined} variantTestingInput - Parsed variant parameters
+   * @param {boolean} mmSpliceEnabled - Whether MMSplice predictions are enabled
+   */
   constructor(givenMessage: string, variantTestingInput: undefined | CallOptions, mmSpliceEnabled: boolean) {
     this.message = givenMessage;
     this.response = '';
@@ -128,11 +178,25 @@ class MessageResponseTuple implements RequestContents {
     this.use_mmsplice = mmSpliceEnabled;
   }
 
+  /**
+   * Updates this message tuple with the server response.
+   *
+   * @param {QueryResponse} receivedResponse - Server response with predictions and AI text
+   */
   setResponse(receivedResponse: QueryResponse): void {
     this.response = receivedResponse.llm.text;
-    this.prev_results = { splice_ai: receivedResponse.spliceai_result, pangolin: receivedResponse.pangolin_result, mmsplice: receivedResponse.mmsplice_result };
+    this.prev_results = {
+      splice_ai: receivedResponse.spliceai_result,
+      pangolin: receivedResponse.pangolin_result,
+      mmsplice: receivedResponse.mmsplice_result
+    };
   }
 
+  /**
+   * Serializes this message tuple to JSON format.
+   *
+   * @returns {RequestContents} JSON representation for API requests
+   */
   serialiseToJSON(): RequestContents {
     return {
       message: this.message,
@@ -143,6 +207,12 @@ class MessageResponseTuple implements RequestContents {
     };
   }
 
+  /**
+   * Populates this message tuple from stored JSON data.
+   *
+   * @param {RequestContents} inputJSON - Serialized message data from localStorage
+   * @param {boolean} mmSpliceEnabled - Whether MMSplice predictions are enabled
+   */
   createFromJSON(inputJSON: RequestContents, mmSpliceEnabled: boolean): void {
     this.message = inputJSON.message;
     this.variant = inputJSON.variant;
@@ -166,6 +236,7 @@ interface WrappedQueryResponse {
  *
  * @property {PangolinResult} pangolin_result - Pangolin prediction results
  * @property {SpliceAIResult} spliceai_result - SpliceAI prediction results
+ * @property {MMSpliceResult[]} mmsplice_result - MMSplice prediction results per exon
  * @property {TextWrapperObject} llm - AI-generated analysis text
  */
 interface QueryResponse {
