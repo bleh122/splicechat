@@ -1,9 +1,12 @@
 import OpenAI from 'openai';
-import { RequestContents } from './server';
+import { RequestContents } from './server.js';
 import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
 import { variantExtractionPrompt } from '../prompts/systemPrompts.js';
-import { MMSpliceResult } from '../apis/mmsplice';
+import { callMMSplice, MMSpliceResult } from '../apis/mmsplice.js';
+import { callPangolin } from '../apis/pangolin.js';
+import { callSpliceAi } from '../apis/spliceai.js';
+import { CallOptions } from '../apis/common.js';
 
 /**
  * Processes user queries to extract variant specifications or confirm natural language questions.
@@ -60,6 +63,45 @@ async function preprocessNaturalLanguageQuery(
   }
 
   return llmText;
+}
+
+async function obtainAPIResults(currentResults: Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>, messageContent: RequestContents) {
+  let pangolinPromise: Promise<PangolinResult>;
+  let spliceAiPromise: Promise<SpliceAIResult>;
+  let mmSplicePromise: Promise<MMSpliceResult[]>;
+  if (currentResults[0] === undefined) {
+    console.log('calling pangolin');
+    pangolinPromise = callPangolin(messageContent.variant as CallOptions);
+  } else {
+    pangolinPromise = Promise.reject();
+  }
+  if (currentResults[1] === undefined) {
+    console.log('calling spliceai');
+    spliceAiPromise = callSpliceAi(messageContent.variant as CallOptions);
+  } else {
+    spliceAiPromise = Promise.reject();
+  }
+  if (currentResults[2] === undefined && messageContent.use_mmsplice) {
+    console.log('calling mmsplice');
+    mmSplicePromise = callMMSplice(messageContent.variant as CallOptions);
+  } else {
+    mmSplicePromise = Promise.reject();
+  }
+
+  const promises = [pangolinPromise, spliceAiPromise, mmSplicePromise];
+  await Promise.allSettled(promises).then((results) => {
+    if (results[0].status === 'fulfilled') {
+      currentResults[0] = results[0].value as PangolinResult;
+    }
+    if (results[1].status === 'fulfilled') {
+      currentResults[1] = results[1].value as SpliceAIResult;
+    }
+    if(results[2].status === 'fulfilled') {
+      currentResults[2] = results[2].value as MMSpliceResult[];
+    }
+  });
+
+  return currentResults;
 }
 
 /**
@@ -180,5 +222,6 @@ function buildLLMMessages(
 
 export {
   preprocessNaturalLanguageQuery,
-  buildLLMMessages
+  buildLLMMessages,
+  obtainAPIResults
 };

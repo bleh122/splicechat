@@ -3,18 +3,18 @@
  * Handles variant queries, calls SpliceAI/Pangolin APIs, and provides AI-powered analysis.
  */
 
-import { PangolinResult, callPangolin } from '../apis/pangolin.js';
-import { SpliceAIResult, callSpliceAi } from '../apis/spliceai.js';
+import { PangolinResult } from '../apis/pangolin.js';
+import { SpliceAIResult } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
 import { CallOptions } from '../apis/common.js';
 import OpenAI from 'openai';
-import { callMMSplice, MMSpliceResult } from '../apis/mmsplice.js';
+import { MMSpliceResult } from '../apis/mmsplice.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { isValidVariant } from './queryValidator.js';
 import morgan from 'morgan';
 import process from 'process';
-import { buildLLMMessages, preprocessNaturalLanguageQuery } from './helperFunctions.js';
+import { buildLLMMessages, obtainAPIResults, preprocessNaturalLanguageQuery } from './helperFunctions.js';
 import { analysisSystemPrompt, naturalLangSystemPrompt } from '../prompts/systemPrompts.js';
 
 const PORT = 8080;
@@ -95,49 +95,26 @@ app.post('/query', async (req: Request, res: Response) => {
   let mmsplice_result: MMSpliceResult[] | undefined = undefined;
   let llmMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
   if (contents[i].variant) {
-    const pangolinPromise = callPangolin(contents[i].variant as CallOptions);
-    const spliceAiPromise = callSpliceAi(contents[i].variant as CallOptions);
-    let mmSplicePromise: Promise<MMSpliceResult[]>;
-    if (contents[i].use_mmsplice) {
-      mmSplicePromise = callMMSplice(contents[i].variant as CallOptions);
-    } else {
-      mmSplicePromise = Promise.reject();
-    }
-
-    const promises = [pangolinPromise, spliceAiPromise, mmSplicePromise];
-    await Promise.allSettled(promises).then((results) => {
-      if (results[0].status === 'fulfilled') {
-        pangolin_result = results[0].value as PangolinResult;
-      }
-      if (results[1].status === 'fulfilled') {
-        spliceai_result = results[1].value as SpliceAIResult;
-      }
-      if(results[2].status === 'fulfilled') {
-        mmsplice_result = results[2].value as MMSpliceResult[];
-      }
-    });
+    const apiResults = await obtainAPIResults([pangolin_result, spliceai_result, mmsplice_result], contents[i]);
+    pangolin_result = apiResults[0] as PangolinResult;
+    spliceai_result = apiResults[1] as SpliceAIResult;
+    mmsplice_result = apiResults[2] as MMSpliceResult[];
 
     // build LLM messages via helper (uses history + compact tool summaries)
     llmMessages = buildLLMMessages(contents, analysisSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);
   } else {
-    // assume no variant supplied, there are prev results (frontend needs to handle if there are neither)
+    // obtain previous API results if they exist.
     pangolin_result = contents[i - 1].prev_results?.pangolin;
     spliceai_result = contents[i - 1].prev_results?.splice_ai;
     mmsplice_result = contents[i - 1].prev_results?.mmsplice;
 
-    // if mmsplice was toggled on and there is no data, call mmsplice service on most recent variant
-    if (!mmsplice_result && contents[i].use_mmsplice) {
-      for (let x = contents.length - 2; x >= 0; x--) {
-        if (contents[x].variant) {
-          await callMMSplice(contents[x].variant as CallOptions).then((out) => {
-            mmsplice_result = out;
-          }).catch(() => {
-            mmsplice_result = undefined;
-          });
-          break;
-        }
-      }
-    }
+
+
+    // obtain any missing results
+    const apiResults = await obtainAPIResults([pangolin_result, spliceai_result, mmsplice_result], contents.filter((c) => c.variant !== undefined)[-1]);
+    pangolin_result = apiResults[0] as PangolinResult;
+    spliceai_result = apiResults[1] as SpliceAIResult;
+    mmsplice_result = apiResults[2] as MMSpliceResult[];
 
     // we provide an alternate system prompt to more accurately respond to the user query
     llmMessages = buildLLMMessages(contents, naturalLangSystemPrompt, spliceai_result, pangolin_result, mmsplice_result);
