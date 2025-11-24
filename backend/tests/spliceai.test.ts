@@ -1,3 +1,7 @@
+/**
+ * Integration tests for SpliceAI API client.
+ */
+
 import { callSpliceAi } from '../apis/spliceai';
 
 describe('SpliceAI API Integration Tests', () => {

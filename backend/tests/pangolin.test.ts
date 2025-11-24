@@ -1,3 +1,7 @@
+/**
+ * Integration tests for Pangolin API client.
+ */
+
 import { callPangolin } from '../apis/pangolin';
 
 describe('Pangolin API Integration Tests', () => {

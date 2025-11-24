@@ -1,3 +1,7 @@
+/**
+ * Unit tests for variant query format validation.
+ */
+
 import { isValidVariant } from '../src/queryValidator';
 
 describe('Variant Query Format Validation', () => {
