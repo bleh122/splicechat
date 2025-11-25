@@ -15,6 +15,7 @@ describe('app usage pathways', () => {
   it('should visit the webapp', () => {
     cy.visit('localhost:5173/');
     cy.url().should('include', 'localhost:5173/');
+    cy.get('.empty-welcome').should('be.visible');
   });
 
   it('should close and open the sidebar', () => {
@@ -52,10 +53,16 @@ describe('app usage pathways', () => {
   });
 
   it('should send a query, disable sending, and text in textarea disappear. query still returns when mmsplice returns error', () => {
+
+    cy.intercept({ method: 'POST', url: '**/query' }).as('query')
     cy.get('button[title="Send message (Enter)"]').click();
     cy.get('button[title="Send message (Enter)"]').should('be.disabled');
     cy.get('textarea[placeholder="Enter message"]').should('be.disabled');
-    cy.wait(20000);
+
+    // test mmsplice flag set to true as button has been toggled on.
+    cy.wait('@query').then(({ request, response }) => {
+      expect(request.body.at(-1).use_mmsplice).to.be.true;
+    });
 
     cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
     cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice On');
@@ -67,9 +74,14 @@ describe('app usage pathways', () => {
     cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
 
     cy.get('textarea[placeholder="Enter message"]').focus().type('chr1:123456:A:T');
+    cy.intercept({ method: 'POST', url: '**/query' }).as('query')
     cy.get('button[title="Send message (Enter)"]').click();
     cy.get('button[title="Send message (Enter)"]').should('be.disabled');
-    cy.wait(20000);
+
+    // test mmsplice flag set to false as button has been toggled off again.
+    cy.wait('@query').then(({ request, response }) => {
+      expect(request.body.at(-1).use_mmsplice).to.be.false;
+    });
 
     cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
     cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
