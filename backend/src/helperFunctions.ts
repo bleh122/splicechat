@@ -75,6 +75,25 @@ export const preprocessNaturalLanguageQuery = async function (
 };
 
 /**
+ * API function dependencies for obtainAPIResults.
+ * Allows dependency injection for testing.
+ */
+export interface APIFunctions {
+  callPangolin: (variant: CallOptions) => Promise<PangolinResult>;
+  callSpliceAi: (variant: CallOptions) => Promise<SpliceAIResult>;
+  callMMSplice: (variant: CallOptions) => Promise<MMSpliceResult[]>;
+}
+
+/**
+ * Default API functions for production use.
+ */
+const defaultAPIFunctions: APIFunctions = {
+  callPangolin,
+  callSpliceAi,
+  callMMSplice
+};
+
+/**
  * Calls prediction APIs (Pangolin, SpliceAI, MMSplice) for variants that haven't been analyzed yet.
  *
  * Only calls APIs for results that are undefined in currentResults array.
@@ -82,33 +101,32 @@ export const preprocessNaturalLanguageQuery = async function (
  *
  * @param {Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>} currentResults - Array of existing results [pangolin, spliceai, mmsplice]
  * @param {RequestContents} messageContent - Request containing variant and configuration
+ * @param {APIFunctions} [apiFunctions] - Optional API function implementations (for testing)
  * @returns {Promise<Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>>} Updated results array
  */
 export const obtainAPIResults = async function (
   currentResults: Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>,
-  messageContent: RequestContents
+  messageContent: RequestContents,
+  apiFunctions: APIFunctions = defaultAPIFunctions
 ): Promise<Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>> {
   const promises: Array<Promise<PangolinResult | SpliceAIResult | MMSpliceResult[]>> = [];
   const promiseIndices: number[] = [];
 
   // Queue Pangolin call if not yet fetched
   if (currentResults[0] === undefined) {
-    console.log('Calling Pangolin API');
-    promises.push(callPangolin(messageContent.variant as CallOptions));
+    promises.push(apiFunctions.callPangolin(messageContent.variant as CallOptions));
     promiseIndices.push(0);
   }
 
   // Queue SpliceAI call if not yet fetched
   if (currentResults[1] === undefined) {
-    console.log('Calling SpliceAI API');
-    promises.push(callSpliceAi(messageContent.variant as CallOptions));
+    promises.push(apiFunctions.callSpliceAi(messageContent.variant as CallOptions));
     promiseIndices.push(1);
   }
 
   // Queue MMSplice call if not yet fetched and user enabled it
   if (currentResults[2] === undefined && messageContent.use_mmsplice) {
-    console.log('Calling MMSplice microservice');
-    promises.push(callMMSplice(messageContent.variant as CallOptions));
+    promises.push(apiFunctions.callMMSplice(messageContent.variant as CallOptions));
     promiseIndices.push(2);
   }
 
