@@ -37,3 +37,17 @@ A minimum of 16GB is recommended.
 ```
 
 The MMSplice microservice should be running if you wish to leverage the MMSplice neural network when using SpliceChat.
+
+# Testing Approach
+
+### Frontend:
+
+For testing the frontend, our approach was primarily to ensure successful rendering of elements and functionality of elements. The most effective way to test this was through Cypress, as Cypress gives a visual representation of the end-to-end tests as they execute, and Cypress allows for element functionality to be tested as if a user is actually using the webapp.
+
+The Cypress tests cover the range of all features a reasonable user would have available to them on the website. Most of the cases tested are happy cases, such as opening and closing menus, modals and toggling on and off features. A successful reset is tested, successful text input, successful submission of a query, and successful rendering of the response data.
+
+The only sad cases which are directly relevant to - and are handled by the frontend are also tested. This includes the case in which an invalid variant is entered as the first query, in which a pop up appears and is dismissed in the Cypress test.
+
+The Cypress tests do have the potential to fail due to them relying on the backend to function. Sometimes, the response from the backend can be too slow due to relying on calls to external APIs (for example Pangolin and SpliceAI) and result in the test timing out, however this should rarely occur as the Cypress test waits for a reasonable amount of time for the backend response.
+
+Please note for the Cypress tests, the backend should be running but the MMSplice microservice should NOT be running as this will make the tests take much longer in order to show the same frontend functionality, which will cause them to ALWAYS time out.

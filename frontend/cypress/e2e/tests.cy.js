@@ -5,6 +5,7 @@ const { describe, it, cy, before } = window;
 
 // Running the Cypress tests without the backend will result in them failing!
 // Please ensure both the backend and frontend are running.
+// Please ensure that the MMSplice microservice is NOT running.
 describe('app usage pathways', () => {
   before(() => {
     localStorage.removeItem('history');
