@@ -499,7 +499,7 @@
 
 .help-button {
   position: fixed;
-  bottom: 32px;
+  top: 32px;
   right: 32px;
   width: 64px;
   height: 64px;
