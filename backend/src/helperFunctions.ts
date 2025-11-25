@@ -75,8 +75,69 @@ export const preprocessNaturalLanguageQuery = async function (
 };
 
 /**
+ * Condensed SpliceAI transcript score containing only essential delta and position values.
+ */
+export interface SummarisedSpliceAIScore {
+  t_id: string;
+  t_strand: string;
+  DS_AG: string;
+  DS_AL: string;
+  DS_DG: string;
+  DS_DL: string;
+  DP_AG: number;
+  DP_AL: number;
+  DP_DG: number;
+  DP_DL: number;
+}
+
+/**
+ * Summarised SpliceAI result with top 3 transcript scores for LLM context efficiency.
+ */
+export interface SummarisedSpliceAI {
+  hg: string;
+  variant: string;
+  distance: number;
+  mask: number;
+  chrom?: string;
+  pos?: number;
+  ref?: string;
+  alt?: string;
+  topScores: SummarisedSpliceAIScore[];
+  nonZeroCount: number;
+}
+
+/**
+ * Condensed Pangolin transcript score containing only essential delta and position values.
+ */
+export interface SummarisedPangolinScore {
+  t_id: string;
+  t_strand: string;
+  DS_SG: string;
+  DS_SL: string;
+  DP_SG: number;
+  DP_SL: number;
+}
+
+/**
+ * Summarised Pangolin result with top 3 transcript scores for LLM context efficiency.
+ */
+export interface SummarisedPangolin {
+  hg: string;
+  variant: string;
+  distance: number;
+  mask: string;
+  chrom?: string;
+  pos?: number;
+  ref?: string;
+  alt?: string;
+  topScores: SummarisedPangolinScore[];
+  nonZeroCount: number;
+}
+
+/**
  * API function dependencies for obtainAPIResults.
- * Allows dependency injection for testing.
+ * Allows dependency injection for testing by providing mock implementations.
+ * Each function represents a variant analysis API call.
  */
 export interface APIFunctions {
   callPangolin: (variant: CallOptions) => Promise<PangolinResult>;
@@ -96,13 +157,14 @@ const defaultAPIFunctions: APIFunctions = {
 /**
  * Calls prediction APIs (Pangolin, SpliceAI, MMSplice) for variants that haven't been analyzed yet.
  *
- * Only calls APIs for results that are undefined in currentResults array.
- * Uses Promise.allSettled to handle partial failures gracefully.
+ * Uses Promise.allSettled to handle partial failures gracefully. Only calls APIs for undefined
+ * results to avoid redundant API calls. If an API call fails, its result remains undefined in
+ * the returned array.
  *
  * @param {Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>} currentResults - Array of existing results [pangolin, spliceai, mmsplice]
  * @param {RequestContents} messageContent - Request containing variant and configuration
- * @param {APIFunctions} [apiFunctions] - Optional API function implementations (for testing)
- * @returns {Promise<Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>>} Updated results array
+ * @param {APIFunctions} [apiFunctions=defaultAPIFunctions] - Optional API function implementations (for testing)
+ * @returns {Promise<Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>>} Updated results array with successful API responses
  */
 export const obtainAPIResults = async function (
   currentResults: Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>,
@@ -145,12 +207,12 @@ export const obtainAPIResults = async function (
  * Summarizes SpliceAI results to top 3 transcript scores to reduce LLM token usage.
  *
  * Extracts the most critical information from SpliceAI predictions to keep prompts concise
- * while maintaining analytical value.
+ * while maintaining analytical value. Returns null for undefined or null inputs.
  *
  * @param {SpliceAIResult | null | undefined} r - SpliceAI result to summarize
- * @returns {object | null} Condensed result with top 3 transcript scores or null if no result
+ * @returns {SummarisedSpliceAI | null} Condensed result with top 3 transcript scores, variant metadata, and non-zero score count, or null if no result
  */
-export const summariseSpliceAI = function (r?: SpliceAIResult | null) {
+export const summariseSpliceAI = function (r?: SpliceAIResult | null): SummarisedSpliceAI | null {
   if (!r) return null;
   return {
     hg: r.hg,
@@ -181,12 +243,12 @@ export const summariseSpliceAI = function (r?: SpliceAIResult | null) {
  * Summarizes Pangolin results to top 3 transcript scores to reduce LLM token usage.
  *
  * Extracts the most critical information from Pangolin predictions to keep prompts concise
- * while maintaining analytical value.
+ * while maintaining analytical value. Returns null for undefined or null inputs.
  *
  * @param {PangolinResult | null | undefined} r - Pangolin result to summarize
- * @returns {object | null} Condensed result with top 3 transcript scores or null if no result
+ * @returns {SummarisedPangolin | null} Condensed result with top 3 transcript scores, variant metadata, and non-zero score count, or null if no result
  */
-export const summarisePangolin = function (r?: PangolinResult | null) {
+export const summarisePangolin = function (r?: PangolinResult | null): SummarisedPangolin | null {
   if (!r) return null;
   return {
     hg: r.hg,
