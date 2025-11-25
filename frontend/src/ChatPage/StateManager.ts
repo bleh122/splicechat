@@ -147,6 +147,20 @@ class ChatContext {
 
     return retval;
   }
+
+  /**
+   * Removes most recent message from the chat context typically in the case of
+   * a server error occuring.
+   *
+   * Simply removes it from the MessageResponseTuple and regenerates display
+   * message objects.
+   *
+   * @returns {Message[]} Array of messages ready for UI display
+   */
+  removeMostRecentMessage(): Message[] {
+    this.messages = this.messages.slice(0, -1);
+    return this.createDisplayMessageObjects();
+  }
 }
 
 /**

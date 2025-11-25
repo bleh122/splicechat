@@ -174,6 +174,10 @@ const ChatPage: React.FC<ChatPageProps> = ({
           'history',
           JSON.stringify(stateManager.getChatContext().serialiseChatToJSON())
         );
+      })
+      .catch(() => {
+        setMessages(chatContext.removeMostRecentMessage());
+        alert('Error: The connection was refused by the server. Please ensure the server is running. If the issue persists, try resetting the chat.');
       });
 
     busy.current = false;
