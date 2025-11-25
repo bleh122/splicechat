@@ -42,13 +42,19 @@ The MMSplice microservice should be running if you wish to leverage the MMSplice
 
 ### Frontend:
 
+Before running the frontend tests, ensure both the backend server and frontend development server are running. Start the backend using `npm run start` in the `./backend` directory, and start the frontend using `npm run dev` in the `./frontend` directory. The MMSplice microservice should NOT be running as this will make the tests take much longer and cause them to time out.
+
 To run the frontend tests, begin in the root directory and run:
-```
+
+```bash
 > cd frontend
 > npm i
 > npx cypress open
 ```
+
 then select E2E testing, then Chrome, then 'Start E2E testing in Chrome'. Next, select 'tests' under E2E Specs. If Chrome is not installed, Electron should also work.
+
+Note: If Cypress displays an error about missing dependencies, follow the instructions provided in the error message to install the required packages for your operating system.
 
 For testing the frontend, our approach was primarily to ensure successful rendering of elements and functionality of elements. The most effective way to test this was through Cypress, as Cypress gives a visual representation of the end-to-end tests as they execute, and Cypress allows for element functionality to be tested as if a user is actually using the webapp.
 
@@ -60,12 +66,11 @@ The Cypress tests do have the potential to fail due to them relying on the backe
 
 As the Cypress tests are able to intercept requests and responses, I additionally am able to test functionality on the frontend such as the toggle for the experimental MMSplice feature notifying the backend to include MMSplice. What the backend does with this flag is tested indepedently in the backend tests.
 
-Please note for the Cypress tests, the backend should be running but the MMSplice microservice should NOT be running as this will make the tests take much longer in order to show the same frontend functionality, which will cause them to time out.
-
 ### Backend:
 
 To run the backend tests, begin in the root directory and run:
-```
+
+```bash
 > cd backend
 > npm i
 > npm run test
