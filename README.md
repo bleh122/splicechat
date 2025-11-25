@@ -42,13 +42,13 @@ The MMSplice microservice should be running if you wish to leverage the MMSplice
 
 ### Frontend:
 
-Running the frontend tests starting in the root directory:
+To run the frontend tests, begin in the root directory and run:
 ```
 > cd frontend
 > npm i
 > npx cypress open
 ```
-Then select E2E testing, Chrome, Start E2E testing in Chrome. Then select tests under E2E Specs. If Chrome is not installed, Electron should also work.
+then select E2E testing, then Chrome, then 'Start E2E testing in Chrome'. Next, select 'tests' under E2E Specs. If Chrome is not installed, Electron should also work.
 
 For testing the frontend, our approach was primarily to ensure successful rendering of elements and functionality of elements. The most effective way to test this was through Cypress, as Cypress gives a visual representation of the end-to-end tests as they execute, and Cypress allows for element functionality to be tested as if a user is actually using the webapp.
 
