@@ -4,6 +4,7 @@ const { describe, it, cy, before } = window;
 // interact with backend will also be tested through Jest but mocked.
 
 // Running the Cypress tests without the backend will result in them failing!
+// Please ensure both the backend and frontend are running.
 describe('app usage pathways', () => {
   before(() => {
     localStorage.removeItem('history');
@@ -49,7 +50,7 @@ describe('app usage pathways', () => {
     cy.get('button[title="Send message (Enter)"]').should('not.be.disabled');
   });
 
-  it('should send a query, disable sending, and text in textarea disappear', () => {
+  it('should send a query, disable sending, and text in textarea disappear. query still returns when mmsplice returns error', () => {
     cy.get('button[title="Send message (Enter)"]').click();
     cy.get('button[title="Send message (Enter)"]').should('be.disabled');
     cy.get('textarea[placeholder="Enter message"]').should('be.disabled');
@@ -79,9 +80,8 @@ describe('app usage pathways', () => {
     cy.get('.prompt-response').should('not.exist');
   })
 
-  it('should throw warning if invalid variant is inputted', () => {
-    cy.get('textarea[placeholder="Enter message"]').focus().type('I am not valid');
-    cy.get('button[title="Send message (Enter)"]').click();
+  it('should throw warning if invalid variant is inputted. enter key should be valid way to send query', () => {
+    cy.get('textarea[placeholder="Enter message"]').focus().type('I am not valid').type('{enter}');
     cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
 
     cy.get("#invalid-variant-warning").should('be.visible');
