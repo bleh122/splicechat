@@ -61,3 +61,24 @@ The Cypress tests do have the potential to fail due to them relying on the backe
 As the Cypress tests are able to intercept requests and responses, I additionally am able to test functionality on the frontend such as the toggle for the experimental MMSplice feature notifying the backend to include MMSplice. What the backend does with this flag is tested indepedently in the backend tests.
 
 Please note for the Cypress tests, the backend should be running but the MMSplice microservice should NOT be running as this will make the tests take much longer in order to show the same frontend functionality, which will cause them to time out.
+
+### Backend:
+
+To run the backend tests, begin in the root directory and run:
+```
+> cd backend
+> npm i
+> npm run test
+```
+
+For testing the backend, our approach was primarily to ensure correct functionality of helper functions and API orchestration logic. The most effective way to test this was through Jest unit tests, as Jest provides comprehensive mocking capabilities and allows for isolated testing of individual functions without requiring external API calls.
+
+The Jest tests cover the range of all core backend functionality. Most of the cases tested are happy cases, such as successful API calls to Pangolin, SpliceAI, and MMSplice, correct result summarisation, and proper handling of existing cached results. The tests verify successful dependency injection, correct API result aggregation, and accurate data transformation.
+
+The sad cases which are handled by the backend are also tested. This includes cases where API calls fail, where results are already cached and should not trigger redundant API calls, and where the MMSplice feature is disabled by the user and should not be invoked.
+
+The Jest tests use dependency injection to mock API functions, eliminating reliance on external services. This ensures tests run quickly and reliably without timing out or failing due to external API availability. All API responses are mocked with type-safe test data that matches the expected interface definitions.
+
+As the Jest tests use mocked API functions, they are able to test backend functionality in isolation, such as the logic for conditionally calling MMSplice based on the user's toggle flag, proper error handling with Promise.allSettled, and correct summarisation of results to reduce token usage when building LLM prompts.
+
+The backend tests do not require any external services to be running. All dependencies are mocked, making the tests fast, reliable, and independent of network conditions or external API availability.
