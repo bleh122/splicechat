@@ -67,18 +67,19 @@ export const MMSpliceModal: React.FC<Props> = ({ displayWarn, setDisplayWarn, wa
           maxWidth: '550px',
           boxShadow: '0 8px 32px rgba(0,0,0,0.12)'
         }}
+        id="mmsplice-warning-modal"
       >
-        <div
+        <h3
           style={{
             fontSize: '18px',
             fontWeight: 600,
             color: '#0f1724',
-            marginBottom: '4px'
+            marginBottom: '0px'
           }}
         >
           Warning: Experimental Feature
-        </div>
-        <div
+        </h3>
+        <p
           style={{
             fontSize: '14px',
             lineHeight: '1.6',
@@ -93,13 +94,12 @@ export const MMSpliceModal: React.FC<Props> = ({ displayWarn, setDisplayWarn, wa
           <br />
           <br />
           Please ensure the MMSplice service has been installed and is running as per the instructions in the installation manual.
-        </div>
+        </p>
         <div
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
-            gap: 10,
-            marginTop: 8
+            gap: 10
           }}
         >
           <button

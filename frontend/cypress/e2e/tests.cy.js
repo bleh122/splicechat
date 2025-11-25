@@ -1,0 +1,80 @@
+const { describe, it, cy, before } = window;
+
+// WARNING: Cypress tests MUST BE run without backend. Frontend features which
+// interact with backend will be tested through Jest.
+
+// Running the Cypress tests with the backend running will break them due to
+// load time. The Cypress tests are designed to only test frontend functionalty.
+describe('app usage pathways', () => {
+  before(() => {
+    localStorage.removeItem('history');
+    cy.wait(500);
+  });
+
+  it('should visit the webapp', () => {
+    cy.visit('localhost:5173/');
+    cy.url().should('include', 'localhost:5173/');
+  });
+
+  it('should close and open the sidebar', () => {
+    cy.get('button[title="Minimize sidebar"]').click();
+    cy.get('.minimized').should('be.visible');
+    cy.get('button[title="Expand sidebar"]').click();
+    cy.get('.new-chat-btn').should('be.visible');
+  });
+
+  it('should open the info menu, scroll to bottom then close', () => {
+    cy.get('button[title="Help & Information"]').click();
+    cy.get("#help-modal").should('be.visible');
+    cy.get('#help-modal').scrollTo('bottom')
+    cy.get('button[title="Close Info"]').click();
+  });
+
+  it('should select to toggle mmsplice then cancel', () => {
+    cy.get('button[title="Toggle MMSplice predictions"]').click();
+    cy.get("#mmsplice-warning-modal").should('be.visible');
+    cy.get('button[title="Cancel"]').click();
+    cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
+  });
+
+  it('should select to toggle mmsplice then proceed, then toggle it off again', () => {
+    cy.get('button[title="Toggle MMSplice predictions"]').click();
+    cy.get("#mmsplice-warning-modal").should('be.visible');
+    cy.get('button[title="Proceed"]').click();
+    cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice On');
+  });
+
+  it('should check the send query button is disabled and enables when text is entered', () => {
+    cy.get('button[title="Send message (Enter)"]').should('be.disabled');
+    cy.get('textarea[placeholder="Enter message"]').focus().type('chr1:123456:A:G');
+    cy.get('button[title="Send message (Enter)"]').should('not.be.disabled');
+  });
+
+  it('should send a query, disable sending, and text in textarea disappear', () => {
+    cy.get('button[title="Send message (Enter)"]').click();
+    cy.get('button[title="Send message (Enter)"]').should('be.disabled');
+    cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
+    cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice On');
+  });
+
+  it('should toggle mmsplice button and should remain off after querying', () => {
+    cy.get('button[title="Toggle MMSplice predictions"]').click();
+    cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
+
+    cy.get('textarea[placeholder="Enter message"]').focus().type('chr1:123456:A:G');
+    cy.get('button[title="Send message (Enter)"]').click();
+    cy.get('button[title="Send message (Enter)"]').should('be.disabled');
+    cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
+
+    cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
+  });
+
+  it('should throw warning if invalid variant is inputted', () => {
+    cy.get('textarea[placeholder="Enter message"]').focus().type('I am not valid');
+    cy.get('button[title="Send message (Enter)"]').click();
+    cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
+
+    cy.get("#invalid-variant-warning").should('be.visible');
+    cy.get('button[title="Understood"]').click();
+  });
+});

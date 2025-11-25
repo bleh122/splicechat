@@ -63,6 +63,7 @@ export const NLQueryWarningModal: React.FC<Props> = ({ displayWarning, setDispla
           maxWidth: '500px',
           boxShadow: '0 8px 32px rgba(0,0,0,0.12)'
         }}
+        id="invalid-variant-warning"
       >
         <div
           style={{

@@ -65,6 +65,7 @@ export const HelpModal: React.FC<Props> = ({ isOpen, onClose }) => {
           boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)',
           border: '1px solid rgba(0,0,0,0.06)'
         }}
+        id="help-modal"
       >
         {/* Header with gradient background */}
         <div
@@ -303,6 +304,7 @@ export const HelpModal: React.FC<Props> = ({ isOpen, onClose }) => {
               boxShadow: '0 4px 12px rgba(16, 163, 127, 0.25)',
               letterSpacing: '0.3px'
             }}
+            title="Close Info"
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-1px)';
               e.currentTarget.style.boxShadow = '0 6px 16px rgba(16, 163, 127, 0.35)';
