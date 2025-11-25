@@ -4,7 +4,7 @@
  */
 
 import { obtainAPIResults, APIFunctions, summarisePangolin, summariseSpliceAI } from '../src/helperFunctions';
-import { RequestContents } from '../src/server';
+import { RequestContents } from '../src/types';
 import { PangolinResult } from '../apis/pangolin';
 import { SpliceAIResult } from '../apis/spliceai';
 import { MMSpliceResult } from '../apis/mmsplice';

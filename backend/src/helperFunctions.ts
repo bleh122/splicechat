@@ -4,7 +4,7 @@
  */
 
 import OpenAI from 'openai';
-import { RequestContents } from './server.js';
+import { RequestContents } from './types.js';
 import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
 import { variantExtractionPrompt } from '../prompts/systemPrompts.js';

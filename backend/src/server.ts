@@ -6,7 +6,6 @@
 import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
 import express, { Request, Response, json } from 'express';
-import { CallOptions } from '../apis/common.js';
 import OpenAI from 'openai';
 import { MMSpliceResult } from '../apis/mmsplice.js';
 import cors from 'cors';
@@ -16,6 +15,8 @@ import morgan from 'morgan';
 import process from 'process';
 import { buildLLMMessages, obtainAPIResults, preprocessNaturalLanguageQuery } from './helperFunctions.js';
 import { analysisSystemPrompt, naturalLangSystemPrompt } from '../prompts/systemPrompts.js';
+import { swaggerUi, swaggerSpec } from './swagger.js';
+import { RequestContents } from './types.js';
 
 const PORT = 8080;
 const HOSTNAME = process.env['HOSTNAME'] ?? 'localhost';
@@ -25,35 +26,7 @@ app.use(json());
 app.use(cors());
 app.use(morgan('dev'));
 
-/**
- * Combined results from neural network prediction APIs.
- *
- * @property {SpliceAIResult} splice_ai - SpliceAI prediction results
- * @property {PangolinResult} pangolin - Pangolin prediction results
- * @property {MMSpliceResult[]} mmsplice - MMSplice prediction results per exon
- */
-interface NeuralNetworkResults {
-  splice_ai: SpliceAIResult;
-  pangolin: PangolinResult;
-  mmsplice: MMSpliceResult[];
-}
-
-/**
- * Chat message with variant query and analysis results.
- *
- * @property {string} message - User message or variant query
- * @property {CallOptions | undefined} variant - Parsed variant parameters if present
- * @property {string | undefined} response - AI-generated response text
- * @property {NeuralNetworkResults | undefined} prev_results - Previous API prediction results
- * @property {boolean} use_mmsplice - Whether to include MMSplice predictions
- */
-interface RequestContents {
-  message: string;
-  variant: undefined | CallOptions;
-  response: undefined | string;
-  prev_results: undefined | NeuralNetworkResults;
-  use_mmsplice: boolean;
-}
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 /**
  * OpenAI client for variant analysis and natural language processing.
@@ -79,7 +52,7 @@ app.post('/query', async (req: Request, res: Response) => {
   const contents: RequestContents[] = req.body;
   const i = contents.length - 1;
 
-  // Query OpenAI to determine if user is asking to analyze a new variant
+  // Query OpenAI to determine if user is asking to analyse a new variant
   if (!contents[i].variant) {
     const llmText = await preprocessNaturalLanguageQuery(contents, client);
     console.log(llmText);
@@ -91,7 +64,7 @@ app.post('/query', async (req: Request, res: Response) => {
     }
   }
 
-  // Obtain SpliceAI, Pangolin, and MMSplice resultsice results
+  // Obtain SpliceAI, Pangolin, and MMSplice results
   let pangolin_result: PangolinResult | undefined = undefined;
   let spliceai_result: SpliceAIResult | undefined = undefined;
   let mmsplice_result: MMSpliceResult[] | undefined = undefined;
@@ -171,5 +144,3 @@ const server = app.listen(PORT, HOSTNAME, () => {
 process.on('SIGINT', () => {
   server.close(() => console.log('Shutting down server gracefully.'));
 });
-
-export { RequestContents, NeuralNetworkResults };
