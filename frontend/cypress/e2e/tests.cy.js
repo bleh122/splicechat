@@ -1,10 +1,9 @@
 const { describe, it, cy, before } = window;
 
-// WARNING: Cypress tests MUST BE run without backend. Frontend features which
-// interact with backend will be tested through Jest.
+// WARNING: Cypress tests MUST BE WITH the backend. Frontend features which
+// interact with backend will also be tested through Jest but mocked.
 
-// Running the Cypress tests with the backend running will break them due to
-// load time. The Cypress tests are designed to only test frontend functionalty.
+// Running the Cypress tests without the backend will result in them failing!
 describe('app usage pathways', () => {
   before(() => {
     localStorage.removeItem('history');
@@ -53,21 +52,32 @@ describe('app usage pathways', () => {
   it('should send a query, disable sending, and text in textarea disappear', () => {
     cy.get('button[title="Send message (Enter)"]').click();
     cy.get('button[title="Send message (Enter)"]').should('be.disabled');
+    cy.get('textarea[placeholder="Enter message"]').should('be.disabled');
+    cy.wait(20000);
+
     cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
     cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice On');
+    cy.get('.prompt-response').should('be.visible');
   });
 
   it('should toggle mmsplice button and should remain off after querying', () => {
     cy.get('button[title="Toggle MMSplice predictions"]').click();
     cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
 
-    cy.get('textarea[placeholder="Enter message"]').focus().type('chr1:123456:A:G');
+    cy.get('textarea[placeholder="Enter message"]').focus().type('chr1:123456:A:T');
     cy.get('button[title="Send message (Enter)"]').click();
     cy.get('button[title="Send message (Enter)"]').should('be.disabled');
-    cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
+    cy.wait(20000);
 
+    cy.get('textarea[placeholder="Enter message"]').should('have.text', '');
     cy.get('button[title="Toggle MMSplice predictions"]').should('have.text', 'MMSplice Off');
   });
+
+  it('should reset the chat back to the beginning state', () => {
+    cy.get('.new-chat-btn').click();
+    cy.get('button[title="Reset Chat"]').click();
+    cy.get('.prompt-response').should('not.exist');
+  })
 
   it('should throw warning if invalid variant is inputted', () => {
     cy.get('textarea[placeholder="Enter message"]').focus().type('I am not valid');

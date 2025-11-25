@@ -97,7 +97,7 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
 
   return (
     <div style={row}>
-      <div style={bubble}>
+      <div style={bubble} className="prompt-response">
         {/* Main message content */}
         <div>
           <Markdown>{msg.content}</Markdown>
