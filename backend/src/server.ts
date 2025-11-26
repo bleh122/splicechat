@@ -22,7 +22,7 @@ const PORT = 8080;
 const HOSTNAME = process.env['HOSTNAME'] ?? 'localhost';
 
 const app = express();
-app.use(json());
+app.use(json({limit: '5mb'}));
 app.use(cors());
 app.use(morgan('dev'));
 
