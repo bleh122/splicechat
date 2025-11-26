@@ -1,18 +1,30 @@
+/**
+ * Helper functions for processing user queries, calling prediction APIs,
+ * and building LLM messages for genomic variant analysis.
+ */
+
 import OpenAI from 'openai';
-import { RequestContents } from './server';
+import { RequestContents } from './types.js';
 import { PangolinResult } from '../apis/pangolin.js';
 import { SpliceAIResult } from '../apis/spliceai.js';
 import { variantExtractionPrompt } from '../prompts/systemPrompts.js';
-import { MMSpliceResult } from '../apis/mmsplice';
+import { callMMSplice, MMSpliceResult } from '../apis/mmsplice.js';
+import { callPangolin } from '../apis/pangolin.js';
+import { callSpliceAi } from '../apis/spliceai.js';
+import { CallOptions } from '../apis/common.js';
 
 /**
  * Processes user queries to extract variant specifications or confirm natural language questions.
+ *
+ * Uses GPT to determine if the user's message contains a new variant to analyze or if it's a
+ * follow-up question about previous results. Returns the extracted variant in chr:pos:ref:alt format
+ * or the original message if it's a natural language query.
  *
  * @param {RequestContents[]} contents - Chat history with messages and responses
  * @param {OpenAI} client - OpenAI client instance
  * @returns {Promise<string>} Extracted variant (chr:pos:ref:alt) or original message
  */
-async function preprocessNaturalLanguageQuery(
+export const preprocessNaturalLanguageQuery = async function (
   contents: RequestContents[],
   client: OpenAI
 ): Promise<string> {
@@ -35,11 +47,11 @@ async function preprocessNaturalLanguageQuery(
     }
   }
 
-  // append the latest user message + structured results context
+  // append the latest user message
   const latest = history[history.length - 1];
   messages.push({
     role: 'user',
-    content: `${latest.message}}`
+    content: latest.message
   });
 
   let llmText = '';
@@ -60,15 +72,147 @@ async function preprocessNaturalLanguageQuery(
   }
 
   return llmText;
+};
+
+/**
+ * Condensed SpliceAI transcript score containing only essential delta and position values.
+ */
+export interface SummarisedSpliceAIScore {
+  t_id: string;
+  t_strand: string;
+  DS_AG: string;
+  DS_AL: string;
+  DS_DG: string;
+  DS_DL: string;
+  DP_AG: number;
+  DP_AL: number;
+  DP_DG: number;
+  DP_DL: number;
 }
 
 /**
- * Summarizes SpliceAI results to top 3 scores to reduce LLM token usage.
+ * Summarised SpliceAI result with top 3 transcript scores for LLM context efficiency.
+ */
+export interface SummarisedSpliceAI {
+  hg: string;
+  variant: string;
+  distance: number;
+  mask: number;
+  chrom?: string;
+  pos?: number;
+  ref?: string;
+  alt?: string;
+  topScores: SummarisedSpliceAIScore[];
+  nonZeroCount: number;
+}
+
+/**
+ * Condensed Pangolin transcript score containing only essential delta and position values.
+ */
+export interface SummarisedPangolinScore {
+  t_id: string;
+  t_strand: string;
+  DS_SG: string;
+  DS_SL: string;
+  DP_SG: number;
+  DP_SL: number;
+}
+
+/**
+ * Summarised Pangolin result with top 3 transcript scores for LLM context efficiency.
+ */
+export interface SummarisedPangolin {
+  hg: string;
+  variant: string;
+  distance: number;
+  mask: string;
+  chrom?: string;
+  pos?: number;
+  ref?: string;
+  alt?: string;
+  topScores: SummarisedPangolinScore[];
+  nonZeroCount: number;
+}
+
+/**
+ * API function dependencies for obtainAPIResults.
+ * Allows dependency injection for testing by providing mock implementations.
+ * Each function represents a variant analysis API call.
+ */
+export interface APIFunctions {
+  callPangolin: (variant: CallOptions) => Promise<PangolinResult>;
+  callSpliceAi: (variant: CallOptions) => Promise<SpliceAIResult>;
+  callMMSplice: (variant: CallOptions) => Promise<MMSpliceResult[]>;
+}
+
+/**
+ * Default API functions for production use.
+ */
+const defaultAPIFunctions: APIFunctions = {
+  callPangolin,
+  callSpliceAi,
+  callMMSplice
+};
+
+/**
+ * Calls prediction APIs (Pangolin, SpliceAI, MMSplice) for variants that haven't been analyzed yet.
+ *
+ * Uses Promise.allSettled to handle partial failures gracefully. Only calls APIs for undefined
+ * results to avoid redundant API calls. If an API call fails, its result remains undefined in
+ * the returned array.
+ *
+ * @param {Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>} currentResults - Array of existing results [pangolin, spliceai, mmsplice]
+ * @param {RequestContents} messageContent - Request containing variant and configuration
+ * @param {APIFunctions} [apiFunctions=defaultAPIFunctions] - Optional API function implementations (for testing)
+ * @returns {Promise<Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>>} Updated results array with successful API responses
+ */
+export const obtainAPIResults = async function (
+  currentResults: Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>,
+  messageContent: RequestContents,
+  apiFunctions: APIFunctions = defaultAPIFunctions
+): Promise<Array<PangolinResult | SpliceAIResult | MMSpliceResult[] | undefined>> {
+  const promises: Array<Promise<PangolinResult | SpliceAIResult | MMSpliceResult[]>> = [];
+  const promiseIndices: number[] = [];
+
+  // Queue Pangolin call if not yet fetched
+  if (currentResults[0] === undefined) {
+    promises.push(apiFunctions.callPangolin(messageContent.variant as CallOptions));
+    promiseIndices.push(0);
+  }
+
+  // Queue SpliceAI call if not yet fetched
+  if (currentResults[1] === undefined) {
+    promises.push(apiFunctions.callSpliceAi(messageContent.variant as CallOptions));
+    promiseIndices.push(1);
+  }
+
+  // Queue MMSplice call if not yet fetched and user enabled it
+  if (currentResults[2] === undefined && messageContent.use_mmsplice) {
+    promises.push(apiFunctions.callMMSplice(messageContent.variant as CallOptions));
+    promiseIndices.push(2);
+  }
+
+  // Execute all API calls in parallel
+  const results = await Promise.allSettled(promises);
+  results.forEach((result, idx) => {
+    if (result.status === 'fulfilled') {
+      currentResults[promiseIndices[idx]] = result.value;
+    }
+  });
+
+  return currentResults;
+};
+
+/**
+ * Summarizes SpliceAI results to top 3 transcript scores to reduce LLM token usage.
+ *
+ * Extracts the most critical information from SpliceAI predictions to keep prompts concise
+ * while maintaining analytical value. Returns null for undefined or null inputs.
  *
  * @param {SpliceAIResult | null | undefined} r - SpliceAI result to summarize
- * @returns {object | null} Condensed result with top 3 transcript scores or null
+ * @returns {SummarisedSpliceAI | null} Condensed result with top 3 transcript scores, variant metadata, and non-zero score count, or null if no result
  */
-function summariseSpliceAI(r?: SpliceAIResult | null) {
+export const summariseSpliceAI = function (r?: SpliceAIResult | null): SummarisedSpliceAI | null {
   if (!r) return null;
   return {
     hg: r.hg,
@@ -93,15 +237,18 @@ function summariseSpliceAI(r?: SpliceAIResult | null) {
     })),
     nonZeroCount: (r.allNonZeroScores ?? []).length
   };
-}
+};
 
 /**
- * Summarizes Pangolin results to top 3 scores to reduce LLM token usage.
+ * Summarizes Pangolin results to top 3 transcript scores to reduce LLM token usage.
+ *
+ * Extracts the most critical information from Pangolin predictions to keep prompts concise
+ * while maintaining analytical value. Returns null for undefined or null inputs.
  *
  * @param {PangolinResult | null | undefined} r - Pangolin result to summarize
- * @returns {object | null} Condensed result with top 3 transcript scores or null
+ * @returns {SummarisedPangolin | null} Condensed result with top 3 transcript scores, variant metadata, and non-zero score count, or null if no result
  */
-function summarisePangolin(r?: PangolinResult | null) {
+export const summarisePangolin = function (r?: PangolinResult | null): SummarisedPangolin | null {
   if (!r) return null;
   return {
     hg: r.hg,
@@ -122,19 +269,23 @@ function summarisePangolin(r?: PangolinResult | null) {
     })),
     nonZeroCount: (r.allNonZeroScores ?? []).length
   };
-}
+};
 
 /**
- * Builds OpenAI message array from chat history and API results.
+ * Builds OpenAI message array from chat history and API prediction results.
+ *
+ * Formats the conversation history and API results into OpenAI's chat completion format.
+ * Summarizes API results and includes them as structured context in the latest user message.
+ * Limits context to last 8000 characters to avoid token limits.
  *
  * @param {RequestContents[]} contents - Chat history with messages and responses
- * @param {string} systemPrompt - System prompt for LLM behavior
+ * @param {string} systemPrompt - System prompt defining LLM behavior and task
  * @param {SpliceAIResult} [spliceai_result] - Optional SpliceAI predictions
  * @param {PangolinResult} [pangolin_result] - Optional Pangolin predictions
  * @param {MMSpliceResult[]} [mmsplice_result] - Optional MMSplice predictions by exon
- * @returns {OpenAI.Chat.Completions.ChatCompletionMessageParam[]} Formatted messages for OpenAI
+ * @returns {OpenAI.Chat.Completions.ChatCompletionMessageParam[]} Formatted messages for OpenAI API
  */
-function buildLLMMessages(
+export const buildLLMMessages = function (
   contents: RequestContents[],
   systemPrompt: string,
   spliceai_result?: SpliceAIResult,
@@ -168,7 +319,8 @@ function buildLLMMessages(
     }
   }
 
-  // append the latest user message + structured results context
+  // Append the latest user message with structured results context
+  // Limit context to last 8000 chars to avoid exceeding token limits
   const latest = history[history.length - 1];
   messages.push({
     role: 'user',
@@ -176,9 +328,4 @@ function buildLLMMessages(
   });
 
   return messages;
-}
-
-export {
-  preprocessNaturalLanguageQuery,
-  buildLLMMessages
 };

@@ -29,6 +29,7 @@ type Props = { msg: Message };
  * @returns {JSX.Element} Styled message bubble
  */
 export const MessageBubble: React.FC<Props> = ({ msg }) => {
+  // Track whether details section is expanded
   const [open, setOpen] = useState(false);
 
   const row: React.CSSProperties = {
@@ -45,10 +46,14 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
     backdropFilter: 'blur(10px)',
-    border: msg.role === 'user' ? '1px solid rgba(16, 163, 127, 0.2)' : '1px solid rgba(0,0,0,0.06)',
-    boxShadow: msg.role === 'user'
-      ? '0 2px 8px rgba(16, 163, 127, 0.12), 0 1px 3px rgba(16, 163, 127, 0.08)'
-      : '0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.03)',
+    border:
+      msg.role === 'user'
+        ? '1px solid rgba(16, 163, 127, 0.2)'
+        : '1px solid rgba(0,0,0,0.06)',
+    boxShadow:
+      msg.role === 'user'
+        ? '0 2px 8px rgba(16, 163, 127, 0.12), 0 1px 3px rgba(16, 163, 127, 0.08)'
+        : '0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.03)',
     fontSize: 14,
     lineHeight: '20px',
     fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
@@ -92,9 +97,13 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
 
   return (
     <div style={row}>
-      <div style={bubble}>
-        <div><Markdown>{msg.content}</Markdown></div>
+      <div style={bubble} className="prompt-response">
+        {/* Main message content */}
+        <div>
+          <Markdown>{msg.content}</Markdown>
+        </div>
 
+        {/* Timestamp and status indicators */}
         <div style={meta}>
           <span>
             {new Date(msg.createdAt).toLocaleTimeString([], {
@@ -106,15 +115,15 @@ export const MessageBubble: React.FC<Props> = ({ msg }) => {
           {msg.status === 'error' && <span>• error</span>}
         </div>
 
+        {/* Expandable details section */}
         {msg.detailsHtml && (
           <div style={{ marginTop: 8 }}>
             <button onClick={() => setOpen((v) => !v)} style={toggleBtn}>
               {open ? 'Hide details' : 'Show details'}
             </button>
             {open && (
-              <div
-                style={detailsBox}>
-                <div style={{'all': 'initial'}}>
+              <div style={detailsBox}>
+                <div style={{ all: 'initial' }}>
                   <Markdown>{msg.detailsHtml}</Markdown>
                 </div>
               </div>

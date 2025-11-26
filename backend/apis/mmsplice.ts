@@ -1,6 +1,10 @@
+/**
+ * MMSplice API client for predicting tissue-specific splice variant effects.
+ * Communicates with the local MMSplice microservice running on port 8000.
+ */
+
 import { CallOptions } from './common';
 import axios from 'axios';
-// import { isValidVariant } from '../src/queryValidator';
 
 /**
  * MMSplice prediction result for a single exon.
@@ -25,7 +29,7 @@ import axios from 'axios';
  * @property {number} pathogenicity - Predicted pathogenicity score
  * @property {number} efficiency - Splicing efficiency score
  */
-interface MMSpliceResult {
+export interface MMSpliceResult {
   id: string;
   delta_logit_psi: number;
   exons: string;
@@ -48,14 +52,16 @@ interface MMSpliceResult {
 }
 
 /**
- * Calls the MMSplice microservice to predict splice variant effects. The service
- * must be running in order for this call to succeed.
+ * Calls the MMSplice microservice to predict splice variant effects.
  *
- * @param {CallOptions} opts - API call parameters
- * @returns {Promise<MMSpliceResult[]>} Array of MMSplice predictions per exon
- * @throws {Error} If microservice request fails
+ * The MMSplice microservice must be running on localhost:8000 for this call to succeed.
+ * Returns tissue-specific pathogenicity and efficiency scores for each affected exon.
+ *
+ * @param {CallOptions} opts - API call parameters including genome build and variant string
+ * @returns {Promise<MMSpliceResult[]>} Array of MMSplice predictions, one per affected exon
+ * @throws {Error} If the microservice is unavailable or the request fails
  */
-const callMMSplice = async function (
+export const callMMSplice = async function (
   opts: CallOptions
 ): Promise<MMSpliceResult[]> {
   try {
@@ -74,11 +80,9 @@ const callMMSplice = async function (
     }
 
     const response = await axios.get(baseUrl, { params });
-    return response.data;
+    return response.data as MMSpliceResult[];
   } catch (error) {
-    console.error('Error Calling MMSplice Microservice:', error);
-    return Promise.reject(error);
+    console.error('Error calling MMSplice microservice:', error);
+    throw error;
   }
 };
-
-export { callMMSplice, MMSpliceResult };
