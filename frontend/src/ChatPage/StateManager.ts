@@ -50,6 +50,10 @@ class ChatContext {
 
   processNewMessage(message: string, variantTestingInput: undefined | CallOptions, mmSpliceEnabled: boolean): void {
     this.messages.push(new MessageResponseTuple(message, variantTestingInput, mmSpliceEnabled));
+    // We remove older messages if we have too many messages present
+    if (this.messages.length >= 12) {
+      this.messages = this.messages.slice(-10);
+    }
   }
 
   processNewReponse(response: QueryResponse): void {
