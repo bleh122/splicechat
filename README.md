@@ -11,7 +11,7 @@ along with the following commands to install any dependencies for the project
 cd frontend && npm i && cd ../backend && npm i && cd ..
 ```
 
-Before being able to run this project locally (without docker), you will have add a `.env` file to the backend, with the path `backend/.env` containing the single line `OPENAI_API_KEY=api_key_text_here`. The api key text can be found in our group's Microsoft teams channel, sent by our client under a comment.
+Before being able to run this project locally (without docker), you will have to add a `.env` file to the backend, with the path `backend/.env` containing the single line `OPENAI_API_KEY=api_key_text_here`.
 
 The backend server can be run using the command `npm run start` in the `./backend` directory.
 
