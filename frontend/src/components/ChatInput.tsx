@@ -8,11 +8,11 @@ import React, { useEffect, useRef, useState } from 'react';
 /**
  * Props for ChatInput component.
  *
- * @property {boolean} [disabled] - Disables input when true
- * @property {function} onSend - Callback when message is sent
- * @property {string} [placeholder] - Placeholder text (default: "Enter message")
- * @property {() => void} mmWarn - triggers warning modal
- * @property {boolean} mmEnabled - boolean of whether mmSplice is enabled or disabled
+ * @property {boolean} [disabled] - Disables input when true (typically during API calls)
+ * @property {(text: string) => void} onSend - Callback function when message is sent
+ * @property {string} [placeholder] - Placeholder text for textarea (default: "Enter message")
+ * @property {() => void} mmWarn - Triggers MMSplice warning modal when toggle is clicked
+ * @property {boolean} mmEnabled - Whether MMSplice predictions are currently enabled
  */
 type Props = {
   disabled?: boolean;
@@ -50,6 +50,10 @@ export const ChatInput: React.FC<Props> = ({
     ref.current.style.height = Math.min(h, 160) + 'px';
   }, [value]);
 
+  /**
+   * Sends the message if input is not empty.
+   * Clears the input field after sending.
+   */
   const trySend = () => {
     const text = value.trim();
     if (!text) return;
@@ -57,6 +61,12 @@ export const ChatInput: React.FC<Props> = ({
     setValue('');
   };
 
+  /**
+   * Handles keyboard events in the textarea.
+   * Enter sends the message, Shift+Enter adds a new line.
+   *
+   * @param {React.KeyboardEvent<HTMLTextAreaElement>} e - Keyboard event
+   */
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -112,19 +122,19 @@ export const ChatInput: React.FC<Props> = ({
       />
       <button
         onClick={mmWarn}
-        title="MMSplice"
+        title="Toggle MMSplice predictions"
         style={{
           padding: '10px 20px',
           borderRadius: 6,
           border: '1px solid',
-          borderColor: !mmEnabled ? '#d1d5db' : '#10a37f',
+          borderColor: mmEnabled ? '#10a37f' : '#d1d5db',
           cursor: 'pointer',
-          background: !mmEnabled ? '#fff' : '#10a37f',
-          color: !mmEnabled ? '#6b7280' : '#fff',
+          background: mmEnabled ? '#10a37f' : '#fff',
+          color: mmEnabled ? '#fff' : '#6b7280',
           fontSize: '14px',
           fontWeight: 500,
           transition: 'all 0.2s ease',
-          boxShadow: !mmEnabled ? 'none' : '0 1px 3px rgba(16, 163, 127, 0.3)'
+          boxShadow: mmEnabled ? '0 1px 3px rgba(16, 163, 127, 0.3)' : 'none'
         }}
         onMouseEnter={(e) => {
           if (!mmEnabled) {
@@ -145,12 +155,12 @@ export const ChatInput: React.FC<Props> = ({
           }
         }}
       >
-        { !mmEnabled ? 'MMSplice Off' : 'MMSplice On' }
+        {mmEnabled ? 'MMSplice On' : 'MMSplice Off'}
       </button>
       <button
         onClick={trySend}
         disabled={disabled || !value.trim()}
-        title="Send"
+        title="Send message (Enter)"
         style={{
           padding: '10px',
           borderRadius: 6,
@@ -179,7 +189,16 @@ export const ChatInput: React.FC<Props> = ({
           }
         }}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
         </svg>

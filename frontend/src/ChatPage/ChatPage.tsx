@@ -17,6 +17,10 @@ import type { MMSpliceResult } from '../../../backend/apis/mmsplice';
 import { HelpModal } from '../components/HelpModal';
 import { NewAnalysisModal } from '../components/NewAnalysisModal';
 
+/**
+ * Backend server URL for API requests.
+ * Defaults to localhost:8080 if VITE_BACKEND_URL is not set.
+ */
 const serverIP: string =
   import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
 
@@ -24,9 +28,9 @@ const serverIP: string =
  * Props for ChatPage component.
  *
  * @property {StateManager} stateManager - State manager for chat history and context
- * @property {() => void} mmWarn - triggers warning modal
- * @property {boolean} mmEnabled - boolean of whether mmSplice is enabled or disabled
- * @property {function} setDisplayNLWarning - Updates NL query warning modal visibility state
+ * @property {() => void} mmWarn - Triggers MMSplice warning modal
+ * @property {boolean} mmEnabled - Whether MMSplice predictions are enabled
+ * @property {React.Dispatch<React.SetStateAction<boolean>>} setDisplayNLWarning - Updates natural language query warning modal visibility
  */
 interface ChatPageProps {
   stateManager: StateManager;
@@ -38,11 +42,11 @@ interface ChatPageProps {
 /**
  * Generates a unique identifier for messages.
  *
- * @returns {string} Random alphanumeric ID
+ * @returns {string} Random alphanumeric string (base-36 encoded)
  */
-function uid() {
+const uid = function (): string {
   return Math.random().toString(36).slice(2);
-}
+};
 
 /**
  * Chat page component for variant analysis interface.
@@ -50,13 +54,18 @@ function uid() {
  * Provides a conversational UI for:
  * - Submitting genetic variants for analysis
  * - Asking natural language questions about results
- * - Viewing SpliceAI and Pangolin predictions
+ * - Viewing SpliceAI, Pangolin, and MMSplice predictions
  * - Accessing external genomics resources
  *
- * @param {ChatPageProps} props - Component props with state manager
+ * @param {ChatPageProps} props - Component props
  * @returns {JSX.Element} Chat interface with sidebar navigation and message area
  */
-const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn: mmWarn, mmEnabled: mmEnabled, setDisplayNLWarning: setDisplayNLWarning }) => {
+const ChatPage: React.FC<ChatPageProps> = ({
+  stateManager,
+  mmWarn,
+  mmEnabled,
+  setDisplayNLWarning
+}) => {
   const [messages, setMessages] = useState<Message[]>(
     stateManager.getChatContext().createDisplayMessageObjects()
   );
@@ -65,6 +74,10 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
   const [newAnalysisModalOpen, setNewAnalysisModalOpen] = useState(false);
   const busy = useRef(false);
 
+  /**
+   * Resets the chat history and clears all messages.
+   * Removes stored history from localStorage.
+   */
   const handleNewAnalysis = () => {
     stateManager.getChatContext().messages = [];
     setMessages([]);
@@ -73,6 +86,14 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
     setNewAnalysisModalOpen(false);
   };
 
+  /**
+   * Sends a user message to the backend for analysis.
+   *
+   * Validates input, creates message objects, calls the API,
+   * and updates the chat history with results.
+   *
+   * @param {string} text - User input text (variant or natural language query)
+   */
   const send = async (text: string) => {
     text = text.trim();
     const userMsg: Message = {
@@ -83,7 +104,8 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
       status: 'sent'
     };
 
-    if (!isValidVariant(text) && messages.length == 0) {
+    // Prevent natural language queries before any variant has been analyzed
+    if (!isValidVariant(text) && messages.length === 0) {
       setDisplayNLWarning(true);
       return;
     }
@@ -101,30 +123,35 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
 
     const chatContext = stateManager.getChatContext();
 
-    // add logic for optional params of CallOptions later
+    // Parse variant if valid format detected
     let variantTarget: undefined | CallOptions = undefined;
 
     if (isValidVariant(text)) {
       variantTarget = {
-        hg: 38,
+        hg: 38, // Default to GRCh38/hg38 genome build
         variant: text
       };
     }
 
     chatContext.processNewMessage(text, variantTarget, mmEnabled);
+
+    // For natural language queries, use previous variant's results as placeholder
     if (variantTarget === undefined) {
+      const previousMessage = chatContext.messages[chatContext.messages.length - 2];
       chatContext.processNewReponse({
-        pangolin_result: chatContext.messages[-2]?.prev_results
+        pangolin_result: previousMessage?.prev_results
           ?.pangolin as PangolinResult,
-        spliceai_result: chatContext.messages[-2]?.prev_results
+        spliceai_result: previousMessage?.prev_results
           ?.splice_ai as SpliceAIResult,
-        mmsplice_result: chatContext.messages[-2]?.prev_results?.mmsplice as MMSpliceResult[],
+        mmsplice_result: previousMessage?.prev_results
+          ?.mmsplice as MMSpliceResult[],
         llm: { text: '' }
       });
     }
 
     const chatContextJSON = chatContext.serialiseChatToJSON();
 
+    // Send chat history to backend for analysis
     await fetch(`${serverIP}/query`, {
       method: 'POST',
       headers: {
@@ -139,11 +166,18 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
         console.log(data.response);
         chatContext.processNewReponse(data.response);
 
+        // Update UI with new messages
         setMessages(chatContext.createDisplayMessageObjects());
+
+        // Persist chat history to localStorage
         window.localStorage.setItem(
           'history',
           JSON.stringify(stateManager.getChatContext().serialiseChatToJSON())
         );
+      })
+      .catch(() => {
+        setMessages(chatContext.removeMostRecentMessage());
+        alert('Error: The connection was refused by the server. Please ensure the server is running. If the issue persists, try resetting the chat.');
       });
 
     busy.current = false;
@@ -221,7 +255,14 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
           </button>
         </aside>
 
-        <div style={{flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0}}>
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minWidth: 0
+          }}
+        >
           <main className="chat-main">
             <section className="chat-window" role="log" aria-live="polite">
               <MessageList messages={messages} className="chat-scroll" />
@@ -239,16 +280,27 @@ const ChatPage: React.FC<ChatPageProps> = ({ stateManager: stateManager, mmWarn:
               onClick={() => setHelpModalOpen(true)}
               title="Help & Information"
             >
-              <div style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%',
-                border: '2px solid white',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  border: '2px solid white',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
                   <circle cx="12" cy="17" r="0.5" fill="currentColor"></circle>
                 </svg>

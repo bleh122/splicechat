@@ -1,3 +1,8 @@
+/**
+ * SpliceAI API client for predicting splice variant effects.
+ * SpliceAI uses deep learning to predict splice site creation and disruption.
+ */
+
 import { CallOptions } from './common';
 import axios from 'axios';
 
@@ -29,7 +34,7 @@ import axios from 'axios';
  * @property {string} t_strand - Strand orientation (+ or -)
  * @property {string} t_type - Transcript type
  */
-interface SpliceAIScore {
+export interface SpliceAIScore {
   DS_AG: string;
   DS_AL: string;
   DS_DG: string;
@@ -65,7 +70,7 @@ interface SpliceAIScore {
  * @property {string} RD - Reference donor score
  * @property {string} AD - Alternate donor score
  */
-interface SpliceAINonZeroScore {
+export interface SpliceAINonZeroScore {
   pos: number;
   RA: string;
   AA: string;
@@ -113,11 +118,14 @@ export interface SpliceAIResult {
 /**
  * Calls the SpliceAI API to predict splice variant effects.
  *
- * @param {CallOptions} opts - API call parameters
- * @returns {Promise<SpliceAIResult>} SpliceAI prediction results
- * @throws {Error} If API request fails
+ * SpliceAI uses deep neural networks to predict how variants affect RNA splicing.
+ * Returns delta scores (DS) for acceptor/donor gain and loss at various positions.
+ *
+ * @param {CallOptions} opts - API call parameters including genome build and variant string
+ * @returns {Promise<SpliceAIResult>} SpliceAI prediction results with transcript-level scores
+ * @throws {Error} If the API request fails or returns an error
  */
-const callSpliceAi = async function (opts: CallOptions): Promise<SpliceAIResult> {
+export const callSpliceAi = async function (opts: CallOptions): Promise<SpliceAIResult> {
   try {
     const baseUrl = `https://spliceai-${opts.hg}-xwkwwwxdwq-uc.a.run.app/spliceai/`;
     const params: Record<string, string | number> = {
@@ -134,11 +142,9 @@ const callSpliceAi = async function (opts: CallOptions): Promise<SpliceAIResult>
     }
 
     const response = await axios.get(baseUrl, { params });
-    return response.data;
+    return response.data as SpliceAIResult;
   } catch (error) {
     console.error('Error calling SpliceAI API:', error);
     throw error;
   }
 };
-
-export { callSpliceAi };

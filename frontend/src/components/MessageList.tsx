@@ -27,16 +27,18 @@ type Props = { messages: Message[]; className?: string };
  * @returns {JSX.Element} Scrollable list of message bubbles
  */
 export const MessageList: React.FC<Props> = ({ messages, className }) => {
+  // Ref for auto-scrolling to bottom of message list
   const endRef = useRef<HTMLDivElement | null>(null);
   const hasMessages = messages.length > 0;
 
+  // Auto-scroll to bottom when messages change
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages]);
 
   return (
     <div className={className ?? 'chat-scroll'}>
-      {/* Empty-state header that also stays as a small header when messages exist */}
+      {/* Empty state header - expands when no messages, shrinks when chat active */}
       <div
         className="chat-empty"
         style={{
@@ -47,15 +49,20 @@ export const MessageList: React.FC<Props> = ({ messages, className }) => {
         <div className="empty-welcome" style={{ marginBottom: '12px' }}>
           Welcome, <span style={{ color: '#10a37f' }}>User</span>
         </div>
-        <div className="empty-subtitle" style={{ marginBottom: '16px' }}>Start a chat</div>
+        <div className="empty-subtitle" style={{ marginBottom: '16px' }}>
+          Start a chat
+        </div>
         <div className="empty-sub">
           Enter a variant to begin analysis (e.g., <code>chr1:123456:A:G</code>).
         </div>
       </div>
 
+      {/* Render message bubbles */}
       {messages.map((m) => (
         <MessageBubble key={m.id} msg={m} />
       ))}
+
+      {/* Invisible anchor element for auto-scroll */}
       <div ref={endRef} />
     </div>
   );

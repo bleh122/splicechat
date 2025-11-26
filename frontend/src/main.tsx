@@ -1,3 +1,8 @@
+/**
+ * Application entry point.
+ * Initializes React root and renders the App component in StrictMode.
+ */
+
 import './index.css';
 import App from './App.tsx';
 import { StrictMode } from 'react';

@@ -1,3 +1,8 @@
+/**
+ * Pangolin API client for predicting alternative splice site effects.
+ * Pangolin provides delta scores for splice gain/loss predictions.
+ */
+
 import { CallOptions } from './common';
 import axios from 'axios';
 
@@ -20,7 +25,7 @@ import axios from 'axios';
  * @property {string} t_strand - Strand orientation (+ or -)
  * @property {string} t_type - Transcript type
  */
-interface PangolinScore {
+export interface PangolinScore {
   DS_SG: string;
   DS_SL: string;
   DP_SG: number;
@@ -47,7 +52,7 @@ interface PangolinScore {
  * @property {string} SG_REF - Reference splice gain score
  * @property {string} SG_ALT - Alternate splice gain score
  */
-interface PangolinNonZeroScore {
+export interface PangolinNonZeroScore {
   pos: number;
   SL_REF: string;
   SL_ALT: string;
@@ -95,11 +100,14 @@ export interface PangolinResult {
 /**
  * Calls the Pangolin API to predict splice variant effects.
  *
- * @param {CallOptions} opts - API call parameters
- * @returns {Promise<PangolinResult>} Pangolin prediction results
- * @throws {Error} If API request fails
+ * Pangolin analyzes variants for their impact on alternative splicing by computing
+ * delta scores (DS) for splice gain (SG) and splice loss (SL) at various positions.
+ *
+ * @param {CallOptions} opts - API call parameters including genome build and variant string
+ * @returns {Promise<PangolinResult>} Pangolin prediction results with transcript-level scores
+ * @throws {Error} If the API request fails or returns an error
  */
-const callPangolin = async function (opts: CallOptions): Promise<PangolinResult> {
+export const callPangolin = async function (opts: CallOptions): Promise<PangolinResult> {
   try {
     const baseUrl = `https://pangolin-${opts.hg}-xwkwwwxdwq-uc.a.run.app/pangolin/`;
     const params: Record<string, string | number> = {
@@ -116,11 +124,9 @@ const callPangolin = async function (opts: CallOptions): Promise<PangolinResult>
     }
 
     const response = await axios.get(baseUrl, { params });
-    return response.data;
+    return response.data as PangolinResult;
   } catch (error) {
     console.error('Error calling Pangolin API:', error);
     throw error;
   }
 };
-
-export { callPangolin };
