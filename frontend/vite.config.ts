@@ -1,3 +1,8 @@
+/**
+ * Vite configuration file for the SpliceChat frontend.
+ * Configures React plugin for development and build process.
+ */
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
