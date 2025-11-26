@@ -11,6 +11,8 @@ along with the following commands to install any dependencies for the project
 cd frontend && npm i && cd ../backend && npm i && cd ..
 ```
 
+Before being able to run this project locally (without docker), you will have add a `.env` file to the backend, with the path `backend/.env` containing the single line `OPENAI_API_KEY=api_key_text_here`. The api key text can be found in our group's Microsoft teams channel, sent by our client under a comment.
+
 The backend server can be run using the command `npm run start` in the `./backend` directory.
 
 The frontend webapp can be run using the command `npm run dev`in the `./frontend` directory.
@@ -19,7 +21,7 @@ Once the backend is running, you can access the interactive API documentation at
 
 ## Running with Docker
 
-Alternatively, you can run both the backend and frontend using Docker. Ensure you have Docker and Docker Compose installed on your system.
+Alternatively, you can run both the backend and frontend using Docker (primarily useful for manual testing, as our automatic testing relies on running the frontend and backend locally). Ensure you have Docker and Docker Compose installed on your system.
 
 Create a `.env` file in the root directory with your OpenAI API key:
 
