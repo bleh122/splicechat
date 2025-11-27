@@ -65,7 +65,7 @@ export const callMMSplice = async function (
   opts: CallOptions
 ): Promise<MMSpliceResult[]> {
   try {
-    const baseUrl = 'http://localhost:8000/';
+    const baseUrl = process.env['MMSPLICE_IP'] ?? 'http://localhost:8000';
     const params: Record<string, string | number> = {
       hg: opts.hg,
       variant: opts.variant
